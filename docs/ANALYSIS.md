@@ -46,6 +46,8 @@ MicroSIP — Windows uchun yozilgan SIP softfon. Manba kodi ~28 000 qator C++ (M
 | `RinginDlg` | iOS: CallKit (lock ekran), macOS: ringtone + bildirishnoma + oyna |
 | Buyruq qatori `microsip.exe 123` | macOS `sip:`/`tel:`/`callto:` URL sxemalari |
 | DND / AA / FWD tugmalari | Dialer'dagi chiplar + menyu bar |
+| Ko'p hisob (`Account1..N`, bir vaqtda bittasi faol) | Ko'p hisob, **hammasi bir vaqtda** ro'yxatdan o'tadi; asosiy hisob ⭐ va terishda tanlash |
+| `langpack.cpp` (tarjima fayllari) | String Catalog: o'zbek, ingliz, rus, ispan |
 | Feature codes (pickup `**`) | Sozlamalar → Xizmat kodlari |
 
 **Ko'chirilmagan (Windows-ga xos yoki keyingi bosqich):** WebView2 asosidagi "users directory", HID garnitura (USB HID API), Windows jumplist, video qo'ng'iroq (PJSIP'da video yoqilgan, UI hali yo'q), import/eksport (CSV).

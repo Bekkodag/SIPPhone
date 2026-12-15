@@ -60,7 +60,7 @@ struct SIPPhoneMacApp: App {
                 Button("Tugatish") { if let c = phone.currentCall { phone.hangup(c) } }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                 Divider()
-                Button(phone.micMutedGlobal ? "Mikrofonni yoqish" : "Mikrofonni o'chirish") { phone.toggleMute() }
+                Button(phone.micMutedGlobal ? LocalizedStringKey("Mikrofonni yoqish") : LocalizedStringKey("Mikrofonni o'chirish")) { phone.toggleMute() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
                 Divider()
                 Button("Qayta ro'yxatdan o'tish") { phone.refreshRegistration() }
@@ -83,7 +83,7 @@ struct MenuBarContent: View {
         Text(phone.registrationText)
         if phone.accounts.count > 1 {
             ForEach(phone.accounts) { acc in
-                Text("  \(acc.title): \(acc.enabled ? (phone.accountStatus[acc.id]?.text ?? "") : "o'chirilgan")")
+                Text(verbatim: "  \(acc.title): \(acc.enabled ? (phone.accountStatus[acc.id]?.text ?? "") : String(localized: "O'chirilgan"))")
             }
         }
         if let ringing = phone.calls.first(where: { $0.isRinging }) {

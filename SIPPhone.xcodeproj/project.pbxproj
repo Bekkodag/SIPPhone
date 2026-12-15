@@ -15,6 +15,7 @@
 		12A2E84FD5AD1B9290497067 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC997DB653CF3D51995385AB /* AVFoundation.framework */; };
 		134EAE7C73B2A789995FF457 /* DiagLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1725DCD923790D0406F6AD66 /* DiagLog.swift */; };
 		147E852383766E0CB504B672 /* OpenGLES.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E0C1DD6D8C2604657E23972 /* OpenGLES.framework */; };
+		1B9A950A630503E4B05535D6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 346805CADE340F21EE35E123 /* Localizable.xcstrings */; };
 		1BFA8BF00DB687DF693C4561 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DE07E5283B62210199CEDF0 /* CoreVideo.framework */; };
 		2114F66EBD40E1375C63A59D /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC997DB653CF3D51995385AB /* AVFoundation.framework */; };
 		226FA11952C30194DBAE1476 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5396A0A3320F15E2A67539D5 /* CallView.swift */; };
@@ -29,6 +30,7 @@
 		3EF3A7CEEC5C22C2699741EF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0828F7D78F4238AD82D3CE1E /* RootView.swift */; };
 		41B219FB554AA8BD1D929E0E /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9494E9F1CDB93D9D0F544902 /* MetalKit.framework */; };
 		447FCBC47940400D6609ED97 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB3C020DE94070BF7DE8382C /* UserNotifications.framework */; };
+		4646515276F696848F5C3E97 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 346805CADE340F21EE35E123 /* Localizable.xcstrings */; };
 		4A5AA5100EED5F3C1F88814F /* Tones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029AB1CA697C83291486BECC /* Tones.swift */; };
 		4CDC554DC5B21CC2646B6C90 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE30F6A6A8452CCBD2332E /* MessagesView.swift */; };
 		4D9F942EBC2AD99674C3844F /* DialerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A79E7CFF44A2B13E4CA524 /* DialerView.swift */; };
@@ -47,7 +49,9 @@
 		66024514C4A2DCC50EF1742E /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 108E5CB49AE77B4B953BE926 /* libc++.tbd */; };
 		683B2ACB4A705037CB827702 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9494E9F1CDB93D9D0F544902 /* MetalKit.framework */; };
 		69231E40C704FC9D2D7976F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35598F1598C9FCD4F23563B3 /* Assets.xcassets */; };
+		6E0AEF199201AFB533464476 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9D40ABF61FFF17FE725A14C2 /* InfoPlist.xcstrings */; };
 		71EB6161B483F6D3D9D59C35 /* AudioUnit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7EAC6ABDEC480628C6665D93 /* AudioUnit.framework */; };
+		726AEA31E84CBE9F5E2606F6 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 66C4AA8AFDC49C59FEEC0933 /* InfoPlist.xcstrings */; };
 		782C8E2D3BDB94E580CC251E /* DialerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A79E7CFF44A2B13E4CA524 /* DialerView.swift */; };
 		83C89B490B6F22DF237DE56A /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F0FBFFA420BF9AE3E7E771 /* CallsView.swift */; };
 		886960B7933BD1448F01E9FC /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3BBEFDE504816C02FF5C10D3 /* VideoToolbox.framework */; };
@@ -100,6 +104,7 @@
 		2AA1B2009287ADB8F5F82FAD /* SPSipEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SPSipEngine.m; sourceTree = "<group>"; };
 		2DE5514234A2BC6F04050E48 /* PhoneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneManager.swift; sourceTree = "<group>"; };
 		31DDD9D68063885DC2FA57AB /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		346805CADE340F21EE35E123 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		35598F1598C9FCD4F23563B3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		39F5887C515DB2694541E526 /* CoreAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreAudio.framework; path = System/Library/Frameworks/CoreAudio.framework; sourceTree = SDKROOT; };
 		3AB37B02929F1EF94091BCCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -114,6 +119,7 @@
 		5FED7159EC2752FBE82B59BC /* SIPPhone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SIPPhone.entitlements; sourceTree = "<group>"; };
 		61D0D4CD39831DB8E6F9E567 /* PJSIP.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = PJSIP.xcframework; path = Vendor/PJSIP.xcframework; sourceTree = "<group>"; };
 		659AB15F33EB266CD0E85CA0 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		66C4AA8AFDC49C59FEEC0933 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		67549CB451CC8A762EB536A0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		7060EFDA13274E9948D46CF6 /* SIPPhone-Push.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SIPPhone-Push.entitlements"; sourceTree = "<group>"; };
 		71F0FBFFA420BF9AE3E7E771 /* CallsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallsView.swift; sourceTree = "<group>"; };
@@ -128,6 +134,7 @@
 		95B439A792F721E8AA8AFFF8 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
 		98ABACDCB750FA2519EE31DC /* SIPPhoneMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SIPPhoneMacApp.swift; sourceTree = "<group>"; };
 		9B2872B23EF248AD2DC5BCC2 /* SIPPhone-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SIPPhone-Bridging-Header.h"; sourceTree = "<group>"; };
+		9D40ABF61FFF17FE725A14C2 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		9E3D9AB11A2EA0953EA1B3EC /* SIPPhone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SIPPhone.entitlements; sourceTree = "<group>"; };
 		AB0388275F23FD616FC2EEF6 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		AB3C020DE94070BF7DE8382C /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
@@ -207,6 +214,7 @@
 				F4F870F6DB8962ECC3811C6E /* Storage */,
 				420A9F1494A5802048D259C3 /* Views */,
 				35598F1598C9FCD4F23563B3 /* Assets.xcassets */,
+				346805CADE340F21EE35E123 /* Localizable.xcstrings */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -217,6 +225,7 @@
 				8DF798A9D84EF0D50A105EA9 /* BackgroundKeepAlive.swift */,
 				1402E2418F3E853B7D5A6B95 /* CallKitIntegration.swift */,
 				0BF8817F8BA071C33DDC4713 /* Info.plist */,
+				9D40ABF61FFF17FE725A14C2 /* InfoPlist.xcstrings */,
 				480A1570012B920A8D9E1D07 /* PushKitManager.swift */,
 				7060EFDA13274E9948D46CF6 /* SIPPhone-Push.entitlements */,
 				9E3D9AB11A2EA0953EA1B3EC /* SIPPhone.entitlements */,
@@ -280,6 +289,7 @@
 			children = (
 				FCD091C0DF84F627E5478D4E /* DesktopCallIntegration.swift */,
 				3AB37B02929F1EF94091BCCC /* Info.plist */,
+				66C4AA8AFDC49C59FEEC0933 /* InfoPlist.xcstrings */,
 				5FED7159EC2752FBE82B59BC /* SIPPhone.entitlements */,
 				98ABACDCB750FA2519EE31DC /* SIPPhoneMacApp.swift */,
 			);
@@ -407,11 +417,14 @@
 				};
 			};
 			buildConfigurationList = E228163BE7E1582AAA074D8D /* Build configuration list for PBXProject "SIPPhone" */;
-			developmentRegion = en;
+			developmentRegion = uz;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
+				es,
+				ru,
+				uz,
 			);
 			mainGroup = D206D21FCAE790DC7B7BB1C5;
 			minimizedProjectReferenceProxies = 1;
@@ -432,6 +445,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				69231E40C704FC9D2D7976F5 /* Assets.xcassets in Resources */,
+				6E0AEF199201AFB533464476 /* InfoPlist.xcstrings in Resources */,
+				1B9A950A630503E4B05535D6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -440,6 +455,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				4F2E7C8FA82833CEE11C29B7 /* Assets.xcassets in Resources */,
+				726AEA31E84CBE9F5E2606F6 /* InfoPlist.xcstrings in Resources */,
+				4646515276F696848F5C3E97 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -579,8 +596,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -589,6 +607,7 @@
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Shared/Engine/SIPPhone-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -713,8 +732,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
@@ -722,6 +742,7 @@
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Shared/Engine/SIPPhone-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;

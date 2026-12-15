@@ -102,7 +102,7 @@ enum LocalNotifier {
 
     static func notifyIncomingCall(id: String, from: String) {
         let c = UNMutableNotificationContent()
-        c.title = "Kiruvchi qo'ng'iroq"
+        c.title = String(localized: "Kiruvchi qo'ng'iroq")
         c.body = from
         c.sound = .default
         c.categoryIdentifier = "INCOMING_CALL"
@@ -111,7 +111,7 @@ enum LocalNotifier {
 
     static func notifyMissedCall(from: String) {
         let c = UNMutableNotificationContent()
-        c.title = "O'tkazib yuborilgan qo'ng'iroq"
+        c.title = String(localized: "O'tkazib yuborilgan qo'ng'iroq")
         c.body = from
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }

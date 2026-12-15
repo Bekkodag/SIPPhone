@@ -85,7 +85,7 @@ struct Avatar: View {
 /// Round action button used on the call screen and the dialer (MicroSIP: ButtonDialer).
 struct RoundButton: View {
     let systemImage: String
-    var title: String? = nil
+    var title: LocalizedStringKey? = nil
     var tint: Color = Theme.keyBackground
     var foreground: Color = .primary
     var size: CGFloat = 64
@@ -104,7 +104,7 @@ struct RoundButton: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title ?? systemImage)
+        .accessibilityLabel(title.map { Text($0) } ?? Text(systemImage))
     }
 
     private var invertedForeground: Color {

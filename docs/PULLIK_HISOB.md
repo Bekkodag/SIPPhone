@@ -30,7 +30,7 @@ Bu hujjat keyinchalik pullik hisob olganingizda nima qilish kerakligini tushunti
 1. Xcode → Settings → Accounts → Apple ID'ingizda endi Personal Team'dan tashqari **pullik Team** ham ko'rinadi.
 2. `SIPPhone.xcodeproj` → **SIPPhone-iOS** → **Signing & Capabilities** → **Team** = pullik Team.
 3. **Build Settings** yorlig'i → qidiruvga `entitlements` yozing → **Code Signing Entitlements** qiymatini `iOS/SIPPhone-Push.entitlements` ga o'zgartiring.
-   (Yoki `project.yml` da `DEVELOPMENT_TEAM` ni yangi Team ID'ga, `entitlements: path:` ni `iOS/SIPPhone-Push.entitlements` ga o'zgartirib, `xcodegen generate` qiling.)
+   (Yoki `Config/Local.xcconfig` da `DEVELOPMENT_TEAM` ni yangi Team ID'ga o'zgartiring va `project.yml` da `SIPPhone-iOS` → `entitlements: path:` ni `iOS/SIPPhone-Push.entitlements` qilib `xcodegen generate` qiling.)
 4. **▶ Run**, ilova telefonga o'rnatiladi.
 5. Ilovada **Sozlamalar → SIP hisob** pastida "VoIP push token" maydonida uzun kod paydo bo'lishi kerak. Bu push ishlay boshlaganini bildiradi.
 6. "Push usuli" = **RFC 8599** qoldiring.

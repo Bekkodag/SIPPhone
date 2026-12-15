@@ -69,7 +69,7 @@ struct StatusBarView: View {
             Menu {
                 ForEach(phone.accounts) { acc in
                     let st = phone.accountStatus[acc.id]
-                    Text("\(acc.title): \(acc.enabled ? (st?.text ?? "") : "o'chirilgan")")
+                    Text(verbatim: "\(acc.title): \(acc.enabled ? (st?.text ?? "") : String(localized: "O'chirilgan"))")
                 }
                 if phone.accounts.isEmpty { Text("Hisob yo'q") }
             } label: {

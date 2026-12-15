@@ -25,7 +25,7 @@ struct SettingsRootView: View {
                                     Button { phone.setDefaultAccount(acc.id) } label: { Label("Asosiy hisob qilish", systemImage: "star") }
                                 }
                                 Button { phone.setAccountEnabled(acc.id, !acc.enabled) } label: {
-                                    Label(acc.enabled ? "O'chirish (vaqtincha)" : "Yoqish", systemImage: acc.enabled ? "pause.circle" : "play.circle")
+                                    Label(acc.enabled ? LocalizedStringKey("O'chirish (vaqtincha)") : LocalizedStringKey("Yoqish"), systemImage: acc.enabled ? "pause.circle" : "play.circle")
                                 }
                                 Button(role: .destructive) { phone.deleteAccount(acc.id) } label: { Label("Hisobni o'chirish", systemImage: "trash") }
                             }
@@ -80,7 +80,7 @@ struct AccountRow: View {
                 if !account.label.isEmpty || !account.displayName.isEmpty {
                     Text(account.address).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
-                Text(account.enabled ? (st?.text ?? "") : "O'chirilgan").font(.caption)
+                Text(account.enabled ? (st?.text ?? "") : String(localized: "O'chirilgan")).font(.caption)
                     .foregroundStyle(account.enabled ? Theme.color(for: st?.state ?? .none) : .secondary).lineLimit(2)
             }
         }
@@ -163,7 +163,7 @@ struct AccountView: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle(existing == nil ? "Yangi hisob" : "SIP hisob")
+        .navigationTitle(existing == nil ? LocalizedStringKey("Yangi hisob") : LocalizedStringKey("SIP hisob"))
         .onAppear {
             if !loaded {
                 a = existing ?? SIPAccount()
@@ -380,7 +380,7 @@ struct DiagnosticsView: View {
                 Text("Loglar oxirgi 7 kun saqlanadi. iPhone'da: Fayllar → Mening iPhone'imda → SIPPhone → Logs.")
             }
             Section("Oxirgi yozuvlar") {
-                Text(text.isEmpty ? "Log bo'sh" : text)
+                Text(text.isEmpty ? String(localized: "Log bo'sh") : text)
                     .font(.system(size: 10, design: .monospaced))
                     .textSelection(.enabled)
             }
@@ -398,9 +398,9 @@ struct DiagnosticsView: View {
 
 /// A number typed by hand (ports, seconds). 0 shows the placeholder.
 struct NumberField: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var value: Int
-    var placeholder = ""
+    var placeholder: LocalizedStringKey? = nil
     var range: ClosedRange<Int> = 0...Int.max
     @State private var text = ""
 
@@ -408,7 +408,7 @@ struct NumberField: View {
         HStack {
             Text(title)
             Spacer()
-            TextField(placeholder.isEmpty ? "0" : placeholder, text: $text)
+            TextField(placeholder ?? "0", text: $text)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 160)
                 #if os(iOS)
@@ -421,6 +421,6 @@ struct NumberField: View {
                     value = min(max(v, range.lowerBound), range.upperBound)
                 }
         }
-        .onAppear { text = value == 0 && !placeholder.isEmpty ? "" : String(value) }
+        .onAppear { text = value == 0 && placeholder != nil ? "" : String(value) }
     }
 }

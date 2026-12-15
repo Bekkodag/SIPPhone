@@ -44,9 +44,9 @@ struct SIPAccount: Codable, Equatable, Identifiable, Hashable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .none: return "O'chirilgan"
-            case .rfc8599: return "RFC 8599 (Contact parametrlari)"
-            case .header: return "X-Push-Token sarlavhasi"
+            case .none: return String(localized: "O'chirilgan")
+            case .rfc8599: return String(localized: "RFC 8599 (Contact parametrlari)")
+            case .header: return String(localized: "X-Push-Token sarlavhasi")
             }
         }
     }
@@ -78,7 +78,7 @@ enum DTMFMethod: Int, Codable, CaseIterable, Identifiable {
     var id: Int { rawValue }
     var title: String {
         switch self {
-        case .auto: return "Avto"
+        case .auto: return String(localized: "Avto")
         case .inband: return "In-band"
         case .rfc2833: return "RFC 2833"
         case .sipInfo: return "SIP INFO"
@@ -92,9 +92,9 @@ enum RuleMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .button: return "Tugma orqali"
-        case .all: return "Hamma qo'ng'iroqlar"
-        case .none: return "O'chiq"
+        case .button: return String(localized: "Tugma orqali")
+        case .all: return String(localized: "Hamma qo'ng'iroqlar")
+        case .none: return String(localized: "O'chiq")
         }
     }
 }
@@ -102,7 +102,7 @@ enum RuleMode: String, Codable, CaseIterable, Identifiable {
 /// Registration status of one account, shown in the status bar and the accounts list.
 struct AccountStatus: Equatable {
     var state: SPRegistrationState = .none
-    var text = "O'chirilgan"
+    var text = String(localized: "O'chirilgan")
     var code = 0
 }
 

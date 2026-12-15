@@ -26,7 +26,7 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published var settings: AppSettings
     /// Aggregate of all accounts, for the status bar (green only if every enabled account is registered).
     @Published private(set) var registration: SPRegistrationState = .none
-    @Published private(set) var registrationText = "Hisob sozlanmagan"
+    @Published private(set) var registrationText = String(localized: "Hisob sozlanmagan")
     @Published private(set) var calls: [ActiveCall] = []
     @Published var selectedCallId: Int?
     @Published private(set) var history: [CallRecord] = []
@@ -57,6 +57,8 @@ final class PhoneManager: NSObject, ObservableObject {
     private var lastPath: String = ""
     private var networkWork: DispatchWorkItem?
     private var started = false
+    /// Account id -> signature of the config last given to the engine.
+    private var appliedSignatures: [String: String] = [:]
 
     private override init() {
         accounts = SettingsStore.loadAccounts()
@@ -97,12 +99,13 @@ final class PhoneManager: NSObject, ObservableObject {
         DiagLog.log("engine", "start \(DiagLog.deviceSummary) sipLog=\(settings.enableLog)")
         do {
             try engine.start(with: cfg)
+            appliedSignatures = [:]
             applyAccounts()
             subscribePresence()
         } catch {
             DiagLog.log("engine", "start FAILED: \(error.localizedDescription)")
             lastError = error.localizedDescription
-            registrationText = "Xato: \(error.localizedDescription)"
+            registrationText = String(localized: "Xato: \(error.localizedDescription)")
         }
     }
 
@@ -126,28 +129,47 @@ final class PhoneManager: NSObject, ObservableObject {
     }
 
     /// Registers every enabled account (MicroSIP: PJAccountAdd, but for all accounts at once).
+    /// Only accounts whose settings changed are re-created: deleting a PJSUA account
+    /// hangs up its calls, so an edit to account B must not drop a call on account A.
     func applyAccounts() {
         guard engine.isRunning else { return }
-        engine.removeAllAccounts()
         engine.defaultAccountKey = account.id
-        var status: [String: AccountStatus] = [:]
+        var status = accountStatus
+        let wanted = Set(enabledAccounts.map(\.id))
+        for id in appliedSignatures.keys where !wanted.contains(id) {
+            engine.removeAccount(withKey: id)
+            appliedSignatures[id] = nil
+        }
         for acc in accounts {
             guard acc.enabled, acc.isConfigured else {
-                status[acc.id] = AccountStatus(state: .none, text: acc.isConfigured ? "O'chirilgan" : "To'liq sozlanmagan")
+                status[acc.id] = AccountStatus(state: .none, text: acc.isConfigured ? String(localized: "O'chirilgan") : String(localized: "To'liq sozlanmagan"))
                 continue
             }
+            let signature = accountSignature(acc)
+            if appliedSignatures[acc.id] == signature { continue }
             do {
                 try engine.addOrUpdateAccount(engineConfig(acc), key: acc.id)
+                appliedSignatures[acc.id] = signature
                 status[acc.id] = AccountStatus(state: acc.server.isEmpty ? .registered : .registering,
-                                               text: acc.server.isEmpty ? "Serversiz (faqat chiquvchi)" : "Ro'yxatdan o'tilmoqda…")
+                                               text: acc.server.isEmpty ? String(localized: "Serversiz (faqat chiquvchi)") : String(localized: "Ro'yxatdan o'tilmoqda…"))
                 DiagLog.log("account", "apply \(acc.address) transport=\(acc.transport) push=\(voipPushToken != nil ? acc.pushMode.rawValue : "none")")
             } catch {
+                appliedSignatures[acc.id] = nil
                 status[acc.id] = AccountStatus(state: .failed, text: error.localizedDescription)
                 DiagLog.log("account", "apply FAILED \(acc.address): \(error.localizedDescription)")
             }
         }
+        for id in status.keys where !accounts.contains(where: { $0.id == id }) { status[id] = nil }
         accountStatus = status
         updateAggregateStatus()
+    }
+
+    /// Everything that ends up in the PJSUA account config (password included, label excluded).
+    private func accountSignature(_ a: SIPAccount) -> String {
+        var copy = a
+        copy.label = ""
+        let data = (try? JSONEncoder().encode(copy)) ?? Data()
+        return (String(data: data, encoding: .utf8) ?? "") + "|" + a.password + "|" + (voipPushToken ?? "")
     }
 
     private func engineConfig(_ account: SIPAccount) -> SPAccountConfig {
@@ -184,7 +206,7 @@ final class PhoneManager: NSObject, ObservableObject {
         let enabled = enabledAccounts
         guard !enabled.isEmpty else {
             registration = .none
-            registrationText = accounts.isEmpty ? "Hisob sozlanmagan" : "Barcha hisoblar o'chirilgan"
+            registrationText = accounts.isEmpty ? String(localized: "Hisob sozlanmagan") : String(localized: "Barcha hisoblar o'chirilgan")
             return
         }
         let states = enabled.map { accountStatus[$0.id]?.state ?? .none }
@@ -195,10 +217,10 @@ final class PhoneManager: NSObject, ObservableObject {
         else { registration = .unregistered }
         if enabled.count == 1, let a = enabled.first {
             let st = accountStatus[a.id]
-            registrationText = st?.state == .registered ? "\(a.title) — onlayn" : (st?.text ?? "")
+            registrationText = st?.state == .registered ? String(localized: "\(a.title) — onlayn") : (st?.text ?? "")
         } else {
             let failed = enabled.filter { accountStatus[$0.id]?.state == .failed }.map { $0.title }
-            registrationText = "\(ok)/\(enabled.count) hisob onlayn" + (failed.isEmpty ? "" : " · xato: " + failed.joined(separator: ", "))
+            registrationText = String(localized: "\(ok)/\(enabled.count) hisob onlayn") + (failed.isEmpty ? "" : " · " + String(localized: "xato: \(failed.joined(separator: ", "))"))
         }
     }
 
@@ -325,7 +347,7 @@ final class PhoneManager: NSObject, ObservableObject {
             if !settings.lastCallNumber.isEmpty { dialNumber = settings.lastCallNumber }
             return
         }
-        guard engine.isRunning else { lastError = "SIP engine ishlamayapti"; return }
+        guard engine.isRunning else { lastError = String(localized: "SIP engine ishlamayapti"); return }
         let number = transformNumber(input)
         settings.lastCallNumber = input
         SettingsStore.saveSettings(settings)
@@ -341,7 +363,7 @@ final class PhoneManager: NSObject, ObservableObject {
 
     func redial() { dial(settings.lastCallNumber) }
 
-    func callVoicemail() { if !account.voicemailNumber.isEmpty { dial(account.voicemailNumber, name: "Ovozli pochta") } }
+    func callVoicemail() { if !account.voicemailNumber.isEmpty { dial(account.voicemailNumber, name: String(localized: "Ovozli pochta")) } }
 
     func callPickup(_ ext: String) { dial(settings.featureCodeCP + ext) }
 
@@ -354,9 +376,9 @@ final class PhoneManager: NSObject, ObservableObject {
             let via = outgoingAccount
             let viaKey: String? = via.enabled && via.isConfigured ? via.id : nil
             let cid = engine.makeCall(number, headers: nil, accountKey: viaKey, error: &err)
-            if cid < 0 { throw err ?? NSError(domain: "SIPPhone", code: -1, userInfo: [NSLocalizedDescriptionKey: "Qo'ng'iroq qilib bo'lmadi"]) }
+            if cid < 0 { throw err ?? NSError(domain: "SIPPhone", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Qo'ng'iroq qilib bo'lmadi")]) }
             var call = ActiveCall(id: cid, accountId: viaKey ?? "", uuid: uuid, sipCallId: "", number: number, name: displayName, incoming: false,
-                                  state: .calling, stateText: "Chaqirilmoqda…", media: .none)
+                                  state: .calling, stateText: String(localized: "Chaqirilmoqda…"), media: .none)
             if let info = engine.callInfo(cid) { call.sipCallId = info.sipCallId }
             calls.append(call)
             selectedCallId = cid
@@ -605,11 +627,11 @@ extension PhoneManager: SPSipEngineDelegate {
             let old = accountStatus[key]
             let text: String
             switch state {
-            case .registered: text = "Onlayn"
-            case .registering: text = "Ro'yxatdan o'tilmoqda…"
-            case .unregistered: text = "Ro'yxatdan chiqildi"
-            case .failed: text = "Xato \(code): \(reason)"
-            default: text = "O'chirilgan"
+            case .registered: text = String(localized: "Onlayn")
+            case .registering: text = String(localized: "Ro'yxatdan o'tilmoqda…")
+            case .unregistered: text = String(localized: "Ro'yxatdan chiqildi")
+            case .failed: text = String(localized: "Xato \(code): \(reason)")
+            default: text = String(localized: "O'chirilgan")
             }
             if old?.state != state || state == .failed {
                 DiagLog.log("register", "\(accountTitle(key)) state=\(state.rawValue) code=\(code) \(reason)")
@@ -663,7 +685,7 @@ extension PhoneManager: SPSipEngineDelegate {
         let name = info.remoteName.isEmpty ? (contactName(for: info.remoteNumber) ?? "") : (contactName(for: info.remoteNumber) ?? info.remoteName)
         let uuid = pushUUID ?? UUID()
         let call = ActiveCall(id: cid, accountId: info.accountKey, uuid: uuid, sipCallId: info.sipCallId, number: info.remoteNumber, name: name, incoming: true,
-                              state: .incoming, stateText: "Kiruvchi qo'ng'iroq", media: .none)
+                              state: .incoming, stateText: String(localized: "Kiruvchi qo'ng'iroq"), media: .none)
         calls.append(call)
         if selectedCallId == nil || calls.count == 1 { selectedCallId = cid }
 
@@ -711,15 +733,15 @@ extension PhoneManager: SPSipEngineDelegate {
         c.secure = info.secureMedia
         if !info.codec.isEmpty { c.codec = info.codec }
         switch info.state {
-        case .calling: c.stateText = "Chaqirilmoqda…"
-        case .early: c.stateText = info.incoming ? "Kiruvchi qo'ng'iroq" : (info.lastStatusCode == 183 ? "Ulanmoqda…" : "Jiringlamoqda…")
-        case .connecting: c.stateText = "Ulanmoqda…"
+        case .calling: c.stateText = String(localized: "Chaqirilmoqda…")
+        case .early: c.stateText = info.incoming ? String(localized: "Kiruvchi qo'ng'iroq") : (info.lastStatusCode == 183 ? String(localized: "Ulanmoqda…") : String(localized: "Jiringlamoqda…"))
+        case .connecting: c.stateText = String(localized: "Ulanmoqda…")
         case .confirmed:
-            c.stateText = "Ulangan"
+            c.stateText = String(localized: "Ulangan")
             if c.connectedAt == nil { c.connectedAt = Date() }
             c.answered = true
         case .disconnected:
-            c.stateText = info.lastStatusCode >= 300 ? "\(info.lastStatusCode) \(info.lastStatusText)" : "Tugadi"
+            c.stateText = info.lastStatusCode >= 300 ? "\(info.lastStatusCode) \(info.lastStatusText)" : String(localized: "Tugadi")
         default: break
         }
         calls[idx] = c
@@ -762,9 +784,9 @@ extension PhoneManager: SPSipEngineDelegate {
             calls[idx].onHold = info.mediaState == .localHold
             calls[idx].secure = info.secureMedia
             if !info.codec.isEmpty { calls[idx].codec = info.codec }
-            if info.mediaState == .remoteHold { calls[idx].stateText = "Suhbatdosh kutishga qo'ydi" }
-            else if info.mediaState == .localHold { calls[idx].stateText = "Kutishda" }
-            else if calls[idx].isConnected { calls[idx].stateText = "Ulangan" }
+            if info.mediaState == .remoteHold { calls[idx].stateText = String(localized: "Suhbatdosh kutishga qo'ydi") }
+            else if info.mediaState == .localHold { calls[idx].stateText = String(localized: "Kutishda") }
+            else if calls[idx].isConnected { calls[idx].stateText = String(localized: "Ulangan") }
         }
     }
 
@@ -798,7 +820,7 @@ extension PhoneManager: SPSipEngineDelegate {
     nonisolated func sipEngine(_ engine: SPSipEngine, transferStatus callId: Int, code: Int, reason: String, final: Bool) {
         MainActor.assumeIsolated {
             if let i = calls.firstIndex(where: { $0.id == callId }) {
-                calls[i].stateText = final ? (code / 100 == 2 ? "O'tkazildi" : "O'tkazish xatosi: \(code)") : "O'tkazilmoqda… \(code)"
+                calls[i].stateText = final ? (code / 100 == 2 ? String(localized: "O'tkazildi") : String(localized: "O'tkazish xatosi: \(code)")) : String(localized: "O'tkazilmoqda… \(code)")
             }
         }
     }

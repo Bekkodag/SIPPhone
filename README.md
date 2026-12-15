@@ -1,6 +1,6 @@
 # SIPPhone — MicroSIP'ning macOS va iOS porti
 
-> **English:** SIPPhone is an open-source SIP softphone for **macOS and iOS**, a port of the Windows softphone [MicroSIP](https://www.microsip.org) 3.23.5. One SwiftUI interface is shared by both platforms; calls run on [PJSIP](https://www.pjsip.org) 2.18. On iOS it uses CallKit (lock-screen calls) and PushKit VoIP push, or, for free personal installs without push, a background keep-alive mode. Multiple SIP accounts, call history, contacts, SIP MESSAGE chat, hold / transfer / conference / recording. Licensed under GPL-2.0-or-later. Documentation is in Uzbek.
+> **English:** SIPPhone (UI in Uzbek, English, Russian and Spanish) is an open-source SIP softphone for **macOS and iOS**, a port of the Windows softphone [MicroSIP](https://www.microsip.org) 3.23.5. One SwiftUI interface is shared by both platforms; calls run on [PJSIP](https://www.pjsip.org) 2.18. On iOS it uses CallKit (lock-screen calls) and PushKit VoIP push, or, for free personal installs without push, a background keep-alive mode. Multiple SIP accounts, call history, contacts, SIP MESSAGE chat, hold / transfer / conference / recording. Licensed under GPL-2.0-or-later. Documentation is in Uzbek.
 
 MicroSIP 3.23.5 (Windows) asosida yozilgan SIP softfon. **Bitta SwiftUI interfeysi** ikkala platformada, ostida **PJSIP 2.18**. iOS'da CallKit + PushKit: telefon qulflangan bo'lsa ham qo'ng'iroq keladi.
 
@@ -12,7 +12,7 @@ MicroSIP 3.23.5 (Windows) asosida yozilgan SIP softfon. **Bitta SwiftUI interfey
 
 > **Dasturchi emasmisiz va 99$ to'lamoqchi emasmisiz?** → [docs/BEPUL_ORNATISH.md](docs/BEPUL_ORNATISH.md): bepul Apple ID bilan o'z iPhone'ingizga qadamma-qadam o'rnatish. Keyin pullik hisobga o'tsangiz: [docs/PULLIK_HISOB.md](docs/PULLIK_HISOB.md).
 
-Batafsil tahlil va arxitektura: [docs/ANALYSIS.md](docs/ANALYSIS.md)
+Batafsil tahlil va arxitektura: [docs/ANALYSIS.md](docs/ANALYSIS.md) · Loyiha holati va qolgan ishlar: [docs/HOLAT.md](docs/HOLAT.md)
 
 ## Imkoniyatlar
 
@@ -24,6 +24,8 @@ Batafsil tahlil va arxitektura: [docs/ANALYSIS.md](docs/ANALYSIS.md)
 * DND / AA (avto javob) / FWD (yo'naltirish, kechikish bilan), call waiting, maks. qo'ng'iroqlar
 * Qo'ng'iroqlar tarixi (MicroSIP bilan bir xil SQLite sxema), kontaktlar, sevimlilar, presence/BLF
 * SIP MESSAGE chat, MWI (ovozli pochta hisoblagichi), call pickup va xizmat kodlari
+* Interfeys tillari: **o'zbek, ingliz, rus, ispan** (tizim tiliga qarab)
+* Diagnostika logi (Sozlamalar → Diagnostika) va "Fonda doimiy ulanish" rejimi (bepul Apple ID uchun)
 * macOS: menyu bar, klaviatura yorliqlari, `sip:`/`tel:` havolalari
 
 ## Loyiha tuzilishi

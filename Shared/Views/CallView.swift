@@ -90,7 +90,7 @@ struct CallView: View {
                 if call.recording { Circle().fill(.red).frame(width: 8, height: 8) }
                 if let at = call.connectedAt, call.state != .disconnected {
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                        Text(call.onHold ? "Kutishda · \(formatDuration(Int(ctx.date.timeIntervalSince(at))))" : formatDuration(Int(ctx.date.timeIntervalSince(at))))
+                        Text(call.onHold ? String(localized: "Kutishda · \(formatDuration(Int(ctx.date.timeIntervalSince(at))))") : formatDuration(Int(ctx.date.timeIntervalSince(at))))
                             .monospacedDigit()
                     }
                 } else {
@@ -113,7 +113,7 @@ struct CallView: View {
                 }
                 if !phone.settings.disableMessaging {
                     RoundButton(systemImage: "message.fill", title: "Xabar", tint: .white.opacity(0.15), foreground: .white, size: 56) {
-                        phone.sendMessage("Hozir gaplasha olmayman, keyinroq qo'ng'iroq qilaman.", to: call.number)
+                        phone.sendMessage(String(localized: "Hozir gaplasha olmayman, keyinroq qo'ng'iroq qilaman."), to: call.number)
                         phone.hangup(call)
                     }
                 }
@@ -187,7 +187,7 @@ struct CallView: View {
         }
     }
 
-    private func bigButton(systemImage: String, color: Color, title: String?, action: @escaping () -> Void) -> some View {
+    private func bigButton(systemImage: String, color: Color, title: LocalizedStringKey?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: systemImage).font(.system(size: 30, weight: .semibold))

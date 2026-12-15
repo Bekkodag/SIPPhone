@@ -121,7 +121,7 @@ struct ContactEditView: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(isNew ? "Yangi kontakt" : "Kontakt")
+            .navigationTitle(isNew ? LocalizedStringKey("Yangi kontakt") : LocalizedStringKey("Kontakt"))
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Bekor") { dismiss() } }
