@@ -71,13 +71,14 @@ final class LayoutView: UIView {
 private struct VideoHost: UIViewRepresentable {
     let revision: Int
     let view: AnyObject?
-    /// Frame size of the video; the view is laid out to keep this aspect ratio
-    /// (PJSIP's Metal view stretches its content to its own bounds).
     var videoSize: CGSize = .zero
     /// true = fill and crop (picture-in-picture), false = fit with black bars.
     var fill = false
 
-    final class Coordinator { var layout: (() -> Void)? }
+    final class Coordinator {
+        var layout: (() -> Void)?
+        var boundsObservation: NSKeyValueObservation?
+    }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> LayoutView {
@@ -91,22 +92,39 @@ private struct VideoHost: UIViewRepresentable {
     func updateUIView(_ container: LayoutView, context: Context) {
         guard let view = view as? UIView else {
             container.subviews.forEach { $0.removeFromSuperview() }
+            context.coordinator.boundsObservation = nil
             return
         }
         if view.superview !== container {
             container.subviews.forEach { $0.removeFromSuperview() }
             view.removeFromSuperview()
+            view.transform = .identity
             container.addSubview(view)
         }
         view.isHidden = false
         view.isUserInteractionEnabled = false
         view.autoresizingMask = []
-        context.coordinator.layout = { [weak view, weak container] in
-            guard let view, let container else { return }
-            view.frame = aspectFrame(container.bounds.size, videoSize, fill: fill)
+        // PJSIP's Metal renderer keeps setting the view's bounds to the video frame
+        // size (in points) and stretches the picture to those bounds. So we leave the
+        // bounds alone and scale the view with a transform to fit / fill the container.
+        if videoSize.width > 0, videoSize.height > 0, view.bounds.size != videoSize {
+            view.bounds = CGRect(origin: .zero, size: videoSize)
         }
-        container.layoutCallback = context.coordinator.layout
-        context.coordinator.layout?()
+        let fill = self.fill
+        let layout = { [weak view, weak container] in
+            guard let view, let container else { return }
+            let vb = view.bounds.size, cb = container.bounds.size
+            guard vb.width > 0, vb.height > 0, cb.width > 0, cb.height > 0 else { return }
+            let scale = fill ? max(cb.width / vb.width, cb.height / vb.height) : min(cb.width / vb.width, cb.height / vb.height)
+            view.center = CGPoint(x: cb.width / 2, y: cb.height / 2)
+            view.transform = CGAffineTransform(scaleX: scale, y: scale)
+        }
+        context.coordinator.layout = layout
+        context.coordinator.boundsObservation = view.layer.observe(\.bounds, options: [.new]) { _, _ in
+            DispatchQueue.main.async { layout() }
+        }
+        container.layoutCallback = layout
+        layout()
     }
 }
 #else
