@@ -94,9 +94,24 @@ final class PhoneManager: NSObject, ObservableObject {
             }
         }
         #endif
-        history = Database.shared.loadCalls()
-        contacts = Database.shared.loadContacts()
-        messages = Database.shared.loadMessages()
+        reloadStores()
+    }
+
+    /// (Re)loads history, contacts and messages from SQLite. Called at launch and again
+    /// when the app becomes active / the device is unlocked: a launch in the background
+    /// before the first unlock after a reboot cannot read the (encrypted) database.
+    func reloadStores() {
+        let db = Database.shared
+        db.reopenIfNeeded()
+        guard db.isReadable else {
+            DiagLog.log("db", "not readable yet (device locked since reboot?)")
+            return
+        }
+        history = db.loadCalls()
+        contacts = db.loadContacts()
+        messages = db.loadMessages()
+        DiagLog.log("db", "loaded contacts=\(contacts.count) calls=\(history.count) messages=\(messages.count)")
+        if engine.isRunning { subscribePresence() }
     }
 
     // MARK: Lifecycle (MicroSIP: PJCreate / PJDestroy)

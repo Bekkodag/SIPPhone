@@ -26,7 +26,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) { DiagLog.log("app", "MEMORY WARNING") }
     func applicationWillTerminate(_ application: UIApplication) { DiagLog.log("app", "will terminate") }
     func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) { DiagLog.log("app", "device locked") }
-    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) { DiagLog.log("app", "device unlocked") }
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        DiagLog.log("app", "device unlocked")
+        if PhoneManager.shared.contacts.isEmpty || PhoneManager.shared.history.isEmpty { PhoneManager.shared.reloadStores() }
+    }
 }
 
 @main
@@ -46,6 +49,7 @@ struct SIPPhoneApp: App {
             DiagLog.log("app", "scene \(phase == .active ? "active" : phase == .background ? "background" : "inactive")")
             switch phase {
             case .active:
+                if phone.contacts.isEmpty || phone.history.isEmpty { phone.reloadStores() }
                 // Sockets may have died while suspended: refresh transports and registration.
                 if phone.calls.isEmpty {
                     phone.engine.handleNetworkChange()

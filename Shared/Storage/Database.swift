@@ -21,12 +21,32 @@ final class Database {
         return dir
     }
 
-    private init() {
+    private init() { open() }
+
+    /// True when the database could be read (it cannot before the first unlock after a
+    /// reboot, when iOS keeps app files encrypted).
+    var isReadable: Bool {
+        var ok = false
+        _ = run("SELECT count(*) FROM sqlite_master") { _ in ok = true }
+        return ok
+    }
+
+    /// Re-opens the database if it could not be read at launch.
+    func reopenIfNeeded() {
+        guard !isReadable else { return }
+        queue.sync { if let db { sqlite3_close(db) }; db = nil }
+        open()
+        DiagLog.log("db", "reopened, readable=\(isReadable)")
+    }
+
+    private func open() {
         let path = Database.directory.appendingPathComponent("SIPPhone.sqlite").path
-        if sqlite3_open(path, &db) != SQLITE_OK {
-            NSLog("SQLite open failed")
+        var handle: OpaquePointer?
+        if sqlite3_open(path, &handle) != SQLITE_OK {
+            DiagLog.log("db", "open failed: \(String(cString: sqlite3_errmsg(handle)))")
             return
         }
+        queue.sync { db = handle }
         exec("PRAGMA busy_timeout=5000;")
         exec("PRAGMA journal_mode=WAL;")
         exec("""
@@ -65,7 +85,10 @@ final class Database {
     private func run(_ sql: String, _ binds: [Any?] = [], row: ((OpaquePointer) -> Void)? = nil) -> Int64 {
         queue.sync {
             var stmt: OpaquePointer?
-            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else { return -1 }
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else {
+                DiagLog.log("db", "prepare failed: \(db.map { String(cString: sqlite3_errmsg($0)) } ?? "no db") — \(sql.prefix(40))")
+                return -1
+            }
             defer { sqlite3_finalize(stmt) }
             for (i, v) in binds.enumerated() {
                 let idx = Int32(i + 1)
@@ -80,6 +103,9 @@ final class Database {
             while true {
                 let rc = sqlite3_step(stmt)
                 if rc == SQLITE_ROW { row?(stmt); continue }
+                if rc != SQLITE_DONE {
+                    DiagLog.log("db", "step failed rc=\(rc): \(String(cString: sqlite3_errmsg(db))) — \(sql.prefix(40))")
+                }
                 break
             }
             return sqlite3_last_insert_rowid(db)
