@@ -37,7 +37,7 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published var dialNumber = ""
     @Published var lastError: String?
     @Published var micLevel: Float = 1.0 { didSet { engine.microphoneLevel = micLevel } }
-    @Published var speakerLevel: Float = 1.0 { didSet { engine.speakerLevel = speakerLevel } }
+    @Published var speakerLevel: Float = 1.0 { didSet { engine.speakerLevel = speakerLevel * (loudspeaker ? 2.0 : 1.0) } }
     @Published private(set) var micMutedGlobal = false
     @Published private(set) var speakerMutedGlobal = false
     /// iOS: audio goes to the loudspeaker instead of the earpiece.
@@ -79,6 +79,20 @@ final class PhoneManager: NSObject, ObservableObject {
         settings = SettingsStore.loadSettings()
         super.init()
         engine.delegate = self
+        #if os(iOS)
+        // Plugging in / connecting a headset during a call takes the audio off the loudspeaker.
+        NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] n in
+            let reason = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init) ?? .unknown
+            guard reason == .newDeviceAvailable else { return }
+            MainActor.assumeIsolated {
+                guard let self, self.loudspeaker, AudioRoute.headsetConnected else { return }
+                self.loudspeaker = false
+                self.engine.speakerLevel = self.speakerLevel
+                try? AVAudioSession.sharedInstance().setMode(.voiceChat)
+                DiagLog.log("audio", "headset connected -> loudspeaker off")
+            }
+        }
+        #endif
         history = Database.shared.loadCalls()
         contacts = Database.shared.loadContacts()
         messages = Database.shared.loadMessages()
@@ -536,6 +550,8 @@ final class PhoneManager: NSObject, ObservableObject {
     func setLoudspeaker(_ on: Bool) {
         loudspeaker = on
         AudioRoute.setLoudspeaker(on)
+        // The iPhone loudspeaker is quiet for narrowband calls: add +6 dB on top of the slider.
+        engine.speakerLevel = speakerLevel * (on ? 2.0 : 1.0)
         DiagLog.log("audio", "loudspeaker \(on)")
     }
 
@@ -863,6 +879,7 @@ extension PhoneManager: SPSipEngineDelegate {
                 self.remoteVideoViews[cid] = nil
                 if self.calls.isEmpty {
                     self.loudspeaker = false; self.loudspeakerChosenByUser = false
+                    self.engine.speakerLevel = self.speakerLevel
                     self.micMutedGlobal = false; self.engine.microphoneMuted = false
                     self.updatePreview()
                 }
@@ -886,7 +903,7 @@ extension PhoneManager: SPSipEngineDelegate {
                 calls[idx].videoTransmitting = false
             }
             // Video calls default to the loudspeaker, like FaceTime.
-            if info.hasVideo && !had && !loudspeakerChosenByUser && !loudspeaker { setLoudspeaker(true) }
+            if info.hasVideo && !had && !loudspeakerChosenByUser && !loudspeaker && !AudioRoute.headsetConnected { setLoudspeaker(true) }
             if had != info.hasVideo {
                 DiagLog.log("video", "call \(info.callId) video=\(info.hasVideo) tx=\(info.videoTransmitting)")
                 integration?.reportVideo(uuid: calls[idx].uuid, hasVideo: info.hasVideo)

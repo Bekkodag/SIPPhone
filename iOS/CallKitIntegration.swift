@@ -62,7 +62,9 @@ final class CallKitIntegration: NSObject, CallIntegration {
         let s = AVAudioSession.sharedInstance()
         // .voiceChat keeps Apple's echo cancellation / AGC; the earpiece/loudspeaker
         // choice is made with overrideOutputAudioPort (AudioRoute).
-        try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP, .allowBluetoothA2DP])
+        // HFP only: A2DP headphones are output-only, iOS would then keep the iPhone's own
+        // microphone and the other side hears you "from far away".
+        try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP])
         try? s.setPreferredSampleRate(16000)
         try? s.setPreferredIOBufferDuration(0.02)
     }

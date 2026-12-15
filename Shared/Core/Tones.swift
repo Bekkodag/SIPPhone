@@ -136,10 +136,23 @@ enum AudioRoute {
         #if os(iOS)
         let s = AVAudioSession.sharedInstance()
         do {
+            // .videoChat is Apple's speakerphone tuning (louder, echo-cancelled for the
+            // loudspeaker); .voiceChat is tuned for the earpiece / headset.
+            try s.setMode(on ? .videoChat : .voiceChat)
             try s.overrideOutputAudioPort(on ? .speaker : .none)
         } catch {
             DiagLog.log("audio", "speaker override failed: \(error.localizedDescription)")
         }
+        #endif
+    }
+
+    /// A headset (wired / Bluetooth / AirPods) is the current output.
+    static var headsetConnected: Bool {
+        #if os(iOS)
+        let headsetPorts: [AVAudioSession.Port] = [.headphones, .bluetoothHFP, .bluetoothA2DP, .bluetoothLE, .headsetMic, .carAudio, .usbAudio]
+        return AVAudioSession.sharedInstance().currentRoute.outputs.contains { headsetPorts.contains($0.portType) }
+        #else
+        return false
         #endif
     }
 }
