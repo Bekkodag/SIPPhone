@@ -22,7 +22,7 @@ protocol CallIntegration: AnyObject {
     var manualAudioActivation: Bool { get }
 
     // Outgoing user intents
-    func requestStartCall(uuid: UUID, number: String, displayName: String)
+    func requestStartCall(uuid: UUID, number: String, displayName: String, video: Bool)
     func requestAnswer(uuid: UUID)
     func requestEnd(uuid: UUID)
     func requestHold(uuid: UUID, onHold: Bool)
@@ -30,7 +30,8 @@ protocol CallIntegration: AnyObject {
     func requestDTMF(uuid: UUID, digits: String)
 
     // Reports from the SIP side
-    func reportIncoming(uuid: UUID, number: String, displayName: String, completion: @escaping (Error?) -> Void)
+    func reportIncoming(uuid: UUID, number: String, displayName: String, video: Bool, completion: @escaping (Error?) -> Void)
+    func reportVideo(uuid: UUID, hasVideo: Bool)
     func reportOutgoingConnecting(uuid: UUID)
     func reportConnected(uuid: UUID, outgoing: Bool)
     func reportEnded(uuid: UUID, reason: CallEndReason)

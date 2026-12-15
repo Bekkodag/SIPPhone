@@ -29,6 +29,7 @@ struct CallsView: View {
                         .onTapGesture(count: 2) { phone.dial(r.number, name: r.name) }
                         .contextMenu {
                             Button { phone.dial(r.number, name: r.name) } label: { Label("Qo'ng'iroq", systemImage: "phone") }
+                            if phone.settings.videoEnabled { Button { phone.dial(r.number, name: r.name, video: true) } label: { Label("Video qo'ng'iroq", systemImage: "video") } }
                             if !phone.settings.disableMessaging {
                                 Button { chat = ChatTarget(number: r.number) } label: { Label("Xabar", systemImage: "message") }
                             }

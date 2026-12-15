@@ -70,13 +70,13 @@ final class PushKitManager: NSObject, PKPushRegistryDelegate {
         // iOS still requires a report, so re-use that call's UUID.
         if let existing = phone.calls.first(where: { callId != nil && $0.sipCallId == callId }) {
             if isCancel { callKit.reportEnded(uuid: existing.uuid, reason: .remoteEnded) }
-            callKit.reportIncoming(uuid: existing.uuid, number: existing.number, displayName: existing.displayName) { _ in completion() }
+            callKit.reportIncoming(uuid: existing.uuid, number: existing.number, displayName: existing.displayName, video: existing.remoteOfferedVideo) { _ in completion() }
             return
         }
 
         let uuid = str("uuid").flatMap(UUID.init(uuidString:)) ?? UUID()
         let display = name.isEmpty ? (phone.contactName(for: number) ?? "") : name
-        callKit.reportIncoming(uuid: uuid, number: number, displayName: display) { error in
+        callKit.reportIncoming(uuid: uuid, number: number, displayName: display, video: false) { error in
             if isCancel {
                 // Caller hung up before we answered: iOS still wants the call reported, end it at once.
                 callKit.reportEnded(uuid: uuid, reason: .remoteEnded)

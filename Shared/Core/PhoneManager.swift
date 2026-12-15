@@ -59,6 +59,12 @@ final class PhoneManager: NSObject, ObservableObject {
     private var started = false
     /// Account id -> signature of the config last given to the engine.
     private var appliedSignatures: [String: String] = [:]
+    /// Call events received before makeCall's completion delivered the call id.
+    private var orphanCallInfos: [Int: SPCallInfo] = [:]
+    /// Native video views pushed by the engine (UIView / NSView / NSWindow).
+    @Published private(set) var remoteVideoViews: [Int: AnyObject] = [:]
+    @Published private(set) var previewView: AnyObject?
+    private var previewRequested = false
 
     private override init() {
         accounts = SettingsStore.loadAccounts()
@@ -96,10 +102,15 @@ final class PhoneManager: NSObject, ObservableObject {
         cfg.logLevel = settings.enableLog ? 5 : 3
         cfg.logFilePath = settings.enableLog ? DiagLog.sipLogURL.path : nil
         cfg.manualAudioActivation = integration?.manualAudioActivation ?? false
+        cfg.videoEnabled = settings.videoEnabled
+        cfg.videoBitrateKbps = settings.videoBitrate
         DiagLog.log("engine", "start \(DiagLog.deviceSummary) sipLog=\(settings.enableLog)")
         do {
             try engine.start(with: cfg)
             appliedSignatures = [:]
+            #if os(iOS)
+            engine.setCaptureOrientation(2) // PJMEDIA_ORIENT_ROTATE_90DEG: portrait UI
+            #endif
             applyAccounts()
             subscribePresence()
         } catch {
@@ -147,16 +158,17 @@ final class PhoneManager: NSObject, ObservableObject {
             }
             let signature = accountSignature(acc)
             if appliedSignatures[acc.id] == signature { continue }
-            do {
-                try engine.addOrUpdateAccount(engineConfig(acc), key: acc.id)
-                appliedSignatures[acc.id] = signature
-                status[acc.id] = AccountStatus(state: acc.server.isEmpty ? .registered : .registering,
-                                               text: acc.server.isEmpty ? String(localized: "Serversiz (faqat chiquvchi)") : String(localized: "Ro'yxatdan o'tilmoqda…"))
-                DiagLog.log("account", "apply \(acc.address) transport=\(acc.transport) push=\(voipPushToken != nil ? acc.pushMode.rawValue : "none")")
-            } catch {
-                appliedSignatures[acc.id] = nil
-                status[acc.id] = AccountStatus(state: .failed, text: error.localizedDescription)
-                DiagLog.log("account", "apply FAILED \(acc.address): \(error.localizedDescription)")
+            appliedSignatures[acc.id] = signature
+            status[acc.id] = AccountStatus(state: acc.server.isEmpty ? .registered : .registering,
+                                           text: acc.server.isEmpty ? String(localized: "Serversiz (faqat chiquvchi)") : String(localized: "Ro'yxatdan o'tilmoqda…"))
+            DiagLog.log("account", "apply \(acc.address) transport=\(acc.transport) push=\(voipPushToken != nil ? acc.pushMode.rawValue : "none")")
+            let id = acc.id, address = acc.address
+            engine.addOrUpdateAccount(engineConfig(acc), key: id) { [weak self] error in
+                guard let self, let error else { return }
+                self.appliedSignatures[id] = nil
+                self.accountStatus[id] = AccountStatus(state: .failed, text: error.localizedDescription)
+                self.updateAggregateStatus()
+                DiagLog.log("account", "apply FAILED \(address): \(error.localizedDescription)")
             }
         }
         for id in status.keys where !accounts.contains(where: { $0.id == id }) { status[id] = nil }
@@ -292,7 +304,7 @@ final class PhoneManager: NSObject, ObservableObject {
     private func engineRelevantChanged(_ a: AppSettings, _ b: AppSettings) -> Bool {
         a.rport != b.rport || a.sourcePort != b.sourcePort || a.rtpPortMin != b.rtpPortMin || a.rtpPortMax != b.rtpPortMax ||
         a.enableSTUN != b.enableSTUN || a.stun != b.stun || a.dnsSrv != b.dnsSrv || a.dnsSrvNs != b.dnsSrvNs ||
-        a.userAgent != b.userAgent || a.vad != b.vad || a.echoCanceller != b.echoCanceller || a.enableLog != b.enableLog
+        a.userAgent != b.userAgent || a.videoEnabled != b.videoEnabled || a.videoBitrate != b.videoBitrate || a.vad != b.vad || a.echoCanceller != b.echoCanceller || a.enableLog != b.enableLog
     }
 
     func refreshRegistration() {
@@ -340,7 +352,7 @@ final class PhoneManager: NSObject, ObservableObject {
         return n
     }
 
-    func dial(_ raw: String? = nil, name: String = "") {
+    func dial(_ raw: String? = nil, name: String = "", video: Bool = false) {
         let input = (raw ?? dialNumber).trimmingCharacters(in: .whitespaces)
         if input.isEmpty {
             // MicroSIP: Call button with an empty field redials the last number.
@@ -354,9 +366,9 @@ final class PhoneManager: NSObject, ObservableObject {
         let uuid = UUID()
         let display = name.isEmpty ? (contactName(for: number) ?? "") : name
         if let integration {
-            integration.requestStartCall(uuid: uuid, number: number, displayName: display)
+            integration.requestStartCall(uuid: uuid, number: number, displayName: display, video: video && settings.videoEnabled)
         } else {
-            _ = performStartCall(uuid: uuid, number: number, displayName: display)
+            performStartCall(uuid: uuid, number: number, displayName: display, video: video && settings.videoEnabled)
         }
         dialNumber = ""
     }
@@ -369,26 +381,29 @@ final class PhoneManager: NSObject, ObservableObject {
 
     // MARK: perform* — executed by the platform integration (CallKit actions on iOS)
 
-    @discardableResult
-    func performStartCall(uuid: UUID, number: String, displayName: String) -> Bool {
-        do {
-            var err: NSError?
-            let via = outgoingAccount
-            let viaKey: String? = via.enabled && via.isConfigured ? via.id : nil
-            let cid = engine.makeCall(number, headers: nil, accountKey: viaKey, error: &err)
-            if cid < 0 { throw err ?? NSError(domain: "SIPPhone", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Qo'ng'iroq qilib bo'lmadi")]) }
+    /// Places the call on the engine queue; `completion(true)` once PJSUA accepted it.
+    func performStartCall(uuid: UUID, number: String, displayName: String, video: Bool = false, completion: ((Bool) -> Void)? = nil) {
+        let via = outgoingAccount
+        let viaKey: String? = via.enabled && via.isConfigured ? via.id : nil
+        if video { CameraAccess.request() }
+        engine.makeCall(number, headers: nil, accountKey: viaKey, video: video) { [weak self] cid, err in
+            guard let self else { return }
+            guard cid >= 0 else {
+                self.lastError = err?.localizedDescription ?? String(localized: "Qo'ng'iroq qilib bo'lmadi")
+                self.integration?.reportEnded(uuid: uuid, reason: .failed)
+                completion?(false)
+                return
+            }
             var call = ActiveCall(id: cid, accountId: viaKey ?? "", uuid: uuid, sipCallId: "", number: number, name: displayName, incoming: false,
                                   state: .calling, stateText: String(localized: "Chaqirilmoqda…"), media: .none)
-            if let info = engine.callInfo(cid) { call.sipCallId = info.sipCallId }
-            calls.append(call)
-            selectedCallId = cid
-            integration?.reportOutgoingConnecting(uuid: uuid)
-            if settings.autoRecording { startRecording(cid) }
-            return true
-        } catch {
-            lastError = error.localizedDescription
-            integration?.reportEnded(uuid: uuid, reason: .failed)
-            return false
+            call.wantsVideo = video
+            self.calls.append(call)
+            self.selectedCallId = cid
+            self.integration?.reportOutgoingConnecting(uuid: uuid)
+            if self.settings.autoRecording { self.startRecording(cid) }
+            // Events that arrived before the call id was known.
+            if let early = self.orphanCallInfos.removeValue(forKey: cid) { self.handleCallChanged(early) }
+            completion?(true)
         }
     }
 
@@ -404,7 +419,12 @@ final class PhoneManager: NSObject, ObservableObject {
         selectedCallId = calls[idx].id
         // MicroSIP puts other active calls on hold when answering a waiting call.
         for c in calls where c.id != calls[idx].id && c.isConnected && !c.onHold { performHold(uuid: c.uuid, onHold: true) }
-        return engine.answerCall(calls[idx].id, code: 200)
+        // Accept the offered video stream; our camera follows the user's choice.
+        let video = settings.videoEnabled && calls[idx].remoteOfferedVideo
+        if video && !settings.answerWithVideo { calls[idx].keepCameraOff = true }
+        calls[idx].wantsVideo = video
+        if video && !calls[idx].keepCameraOff { CameraAccess.request() }
+        return engine.answerCall(calls[idx].id, code: 200, video: video)
     }
 
     @discardableResult
@@ -445,6 +465,31 @@ final class PhoneManager: NSObject, ObservableObject {
     var currentCall: ActiveCall? {
         if let id = selectedCallId, let c = calls.first(where: { $0.id == id }) { return c }
         return calls.last
+    }
+
+    /// Answer a video call with or without our camera (video is still received).
+    func answer(_ call: ActiveCall, withCamera: Bool) {
+        if let i = calls.firstIndex(where: { $0.id == call.id }) { calls[i].keepCameraOff = !withCamera }
+        answer(call)
+    }
+
+    func toggleCamera(_ call: ActiveCall) {
+        let on = !call.videoTransmitting
+        if on { CameraAccess.request() }
+        if let i = calls.firstIndex(where: { $0.id == call.id }) { calls[i].keepCameraOff = !on }
+        engine.setVideoTransmit(on, callId: call.id)
+        if let i = calls.firstIndex(where: { $0.id == call.id }) {
+            calls[i].videoTransmitting = on
+            calls[i].wantsVideo = calls[i].wantsVideo || on
+            calls[i].videoRevision += 1
+        }
+        let wantPreview = on && call.hasVideo
+        if wantPreview != previewRequested { previewRequested = wantPreview; engine.requestPreview(wantPreview) }
+    }
+
+    func switchCamera(_ call: ActiveCall) {
+        engine.switchCamera(forCall: call.id)
+        if let i = calls.firstIndex(where: { $0.id == call.id }) { calls[i].videoRevision += 1 }
     }
 
     func answer(_ call: ActiveCall) { integration?.requestAnswer(uuid: call.uuid) ?? { _ = performAnswer(uuid: call.uuid) }() }
@@ -648,6 +693,7 @@ extension PhoneManager: SPSipEngineDelegate {
 
     private func handleIncoming(_ info: SPCallInfo) {
         let cid = info.callId
+        orphanCallInfos[cid] = nil
         DiagLog.log("call", "INCOMING id=\(cid) to=\(accountTitle(info.accountKey)) from=\(info.remoteNumber) sipCallId=\(info.sipCallId) existing=\(calls.count)")
         let pushUUID = takePushUUID(for: info)
         if let u = pushUUID, declinedBeforeArrival.remove(u) != nil {
@@ -684,15 +730,16 @@ extension PhoneManager: SPSipEngineDelegate {
 
         let name = info.remoteName.isEmpty ? (contactName(for: info.remoteNumber) ?? "") : (contactName(for: info.remoteNumber) ?? info.remoteName)
         let uuid = pushUUID ?? UUID()
-        let call = ActiveCall(id: cid, accountId: info.accountKey, uuid: uuid, sipCallId: info.sipCallId, number: info.remoteNumber, name: name, incoming: true,
+        var call = ActiveCall(id: cid, accountId: info.accountKey, uuid: uuid, sipCallId: info.sipCallId, number: info.remoteNumber, name: name, incoming: true,
                               state: .incoming, stateText: String(localized: "Kiruvchi qo'ng'iroq"), media: .none)
+        call.remoteOfferedVideo = info.remoteOfferedVideo && settings.videoEnabled
         calls.append(call)
         if selectedCallId == nil || calls.count == 1 { selectedCallId = cid }
 
         if pushUUID != nil {
             integration?.reportUpdated(uuid: uuid, number: call.number, displayName: call.displayName)
         } else {
-            integration?.reportIncoming(uuid: uuid, number: call.number, displayName: call.displayName) { [weak self] error in
+            integration?.reportIncoming(uuid: uuid, number: call.number, displayName: call.displayName, video: call.remoteOfferedVideo) { [weak self] error in
                 if error != nil { self?.engine.hangupCall(cid, code: 486) }
             }
         }
@@ -725,7 +772,10 @@ extension PhoneManager: SPSipEngineDelegate {
     }
 
     private func handleCallChanged(_ info: SPCallInfo) {
-        guard let idx = calls.firstIndex(where: { $0.id == info.callId }) else { return }
+        guard let idx = calls.firstIndex(where: { $0.id == info.callId }) else {
+            if info.state != .disconnected { orphanCallInfos[info.callId] = info } else { orphanCallInfos[info.callId] = nil }
+            return
+        }
         var c = calls[idx]
         let wasConnected = c.isConnected
         c.state = info.state
@@ -772,9 +822,40 @@ extension PhoneManager: SPSipEngineDelegate {
                 guard let self else { return }
                 self.calls.removeAll { $0.id == cid && $0.state == .disconnected }
                 if self.selectedCallId == cid { self.selectedCallId = self.calls.last?.id }
-                if self.calls.isEmpty { self.micMutedGlobal = false; self.engine.microphoneMuted = false }
+                self.remoteVideoViews[cid] = nil
+                if self.calls.isEmpty {
+                    self.micMutedGlobal = false; self.engine.microphoneMuted = false
+                    self.previewRequested = false; self.engine.stopPreview()
+                }
             }
         }
+    }
+
+    nonisolated func sipEngine(_ engine: SPSipEngine, videoChanged info: SPCallInfo) {
+        MainActor.assumeIsolated {
+            guard let idx = calls.firstIndex(where: { $0.id == info.callId }) else { return }
+            let had = calls[idx].hasVideo
+            calls[idx].hasVideo = info.hasVideo
+            calls[idx].videoTransmitting = info.videoTransmitting
+            calls[idx].remoteOfferedVideo = calls[idx].remoteOfferedVideo || info.remoteOfferedVideo
+            calls[idx].videoRevision += 1
+            if let v = info.remoteVideoView as AnyObject? { remoteVideoViews[info.callId] = v } else { remoteVideoViews[info.callId] = nil }
+            let wantPreview = calls.contains { $0.hasVideo && $0.videoTransmitting && $0.state != .disconnected } || (info.hasVideo && info.videoTransmitting && !calls[idx].keepCameraOff)
+            if wantPreview != previewRequested { previewRequested = wantPreview; engine.requestPreview(wantPreview) }
+            if calls[idx].keepCameraOff && info.videoTransmitting {
+                engine.setVideoTransmit(false, callId: info.callId)
+                calls[idx].videoTransmitting = false
+            }
+            if had != info.hasVideo {
+                DiagLog.log("video", "call \(info.callId) video=\(info.hasVideo) tx=\(info.videoTransmitting)")
+                integration?.reportVideo(uuid: calls[idx].uuid, hasVideo: info.hasVideo)
+            }
+            if !calls.contains(where: { $0.hasVideo && $0.state != .disconnected }) { previewRequested = false; engine.stopPreview() }
+        }
+    }
+
+    nonisolated func sipEngine(_ engine: SPSipEngine, previewView view: Any?) {
+        MainActor.assumeIsolated { previewView = view as AnyObject? }
     }
 
     nonisolated func sipEngine(_ engine: SPSipEngine, mediaChanged info: SPCallInfo) {

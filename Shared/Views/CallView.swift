@@ -19,12 +19,33 @@ struct CallView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             if let call = phone.currentCall {
+                let showVideo = call.hasVideo && !call.isRinging && !showKeypad && call.state != .disconnected
+                if showVideo {
+                    CallVideoView(callId: call.id, preview: false, revision: call.videoRevision)
+                        .ignoresSafeArea()
+                    LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
+                if showVideo && call.videoTransmitting {
+                    CallVideoView(callId: call.id, preview: true, revision: call.videoRevision)
+                        .frame(width: 112, height: 150)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.35), lineWidth: 1))
+                        .padding(.top, 60).padding(.trailing, 16)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
                 VStack(spacing: 0) {
                     topBar
                     if phone.calls.count > 1 { linesBar }
-                    Spacer(minLength: 12)
-                    header(call)
-                    Spacer(minLength: 12)
+                    if showVideo {
+                        compactHeader(call).padding(.top, 4)
+                        Spacer()
+                    } else {
+                        Spacer(minLength: 12)
+                        header(call)
+                        Spacer(minLength: 12)
+                    }
                     if call.isRinging {
                         incomingControls(call)
                     } else if showKeypad {
@@ -75,6 +96,19 @@ struct CallView: View {
         }
     }
 
+    /// Name and timer over the remote video.
+    private func compactHeader(_ call: ActiveCall) -> some View {
+        VStack(spacing: 4) {
+            Text(call.displayName).font(.title3.weight(.semibold)).lineLimit(1)
+            if let at = call.connectedAt {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    Text(formatDuration(Int(ctx.date.timeIntervalSince(at)))).monospacedDigit()
+                }.font(.callout).foregroundStyle(.white.opacity(0.85))
+            }
+        }
+        .shadow(radius: 4)
+    }
+
     private func header(_ call: ActiveCall) -> some View {
         VStack(spacing: 10) {
             Avatar(text: initials(call.displayName), size: 96)
@@ -118,11 +152,22 @@ struct CallView: View {
                     }
                 }
             }
-            HStack(spacing: 80) {
-                bigButton(systemImage: "phone.down.fill", color: Theme.end, title: "Rad etish") { phone.hangup(call) }
-                    .keyboardShortcut(.escape, modifiers: [])
-                bigButton(systemImage: "phone.fill", color: Theme.call, title: "Javob berish") { phone.answer(call) }
-                    .keyboardShortcut(.return, modifiers: [])
+            if call.remoteOfferedVideo {
+                Label("Video qo'ng'iroq", systemImage: "video.fill").font(.callout.weight(.medium))
+                HStack(spacing: 36) {
+                    bigButton(systemImage: "phone.down.fill", color: Theme.end, title: "Rad etish") { phone.hangup(call) }
+                        .keyboardShortcut(.escape, modifiers: [])
+                    bigButton(systemImage: "phone.fill", color: Theme.call, title: "Kamerasiz") { phone.answer(call, withCamera: false) }
+                    bigButton(systemImage: "video.fill", color: Theme.call, title: "Video bilan") { phone.answer(call, withCamera: true) }
+                        .keyboardShortcut(.return, modifiers: [])
+                }
+            } else {
+                HStack(spacing: 80) {
+                    bigButton(systemImage: "phone.down.fill", color: Theme.end, title: "Rad etish") { phone.hangup(call) }
+                        .keyboardShortcut(.escape, modifiers: [])
+                    bigButton(systemImage: "phone.fill", color: Theme.call, title: "Javob berish") { phone.answer(call) }
+                        .keyboardShortcut(.return, modifiers: [])
+                }
             }
         }
     }
@@ -156,6 +201,17 @@ struct CallView: View {
                             phone.toggleRecording(call)
                         }.disabled(disabled)
                     } else {
+                        Color.clear.frame(width: 64, height: 64)
+                    }
+                }
+                if phone.settings.videoEnabled {
+                    GridRow {
+                        RoundButton(systemImage: call.videoTransmitting ? "video.fill" : "video.slash.fill", title: "Kamera",
+                                    tint: .white.opacity(0.15), foreground: .white, active: call.videoTransmitting) { phone.toggleCamera(call) }
+                            .disabled(disabled)
+                        RoundButton(systemImage: "arrow.triangle.2.circlepath.camera.fill", title: "Almashtirish",
+                                    tint: .white.opacity(0.15), foreground: .white) { phone.switchCamera(call) }
+                            .disabled(disabled || !call.videoTransmitting)
                         Color.clear.frame(width: 64, height: 64)
                     }
                 }

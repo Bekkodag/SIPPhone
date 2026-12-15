@@ -80,6 +80,8 @@ static void sp_parse_uri(NSString *uri, NSString **name, NSString **number) {
 @implementation SPEngineConfig
 - (instancetype)init {
     if ((self = [super init])) {
+        _videoEnabled = YES;
+        _videoBitrateKbps = 768;
         _userAgent = @"SIPPhone/1.0";
         _stunServers = @[];
         _nameservers = @[];
@@ -126,6 +128,8 @@ static void sp_parse_uri(NSString *uri, NSString **name, NSString **number) {
 
 @interface SPSipEngine ()
 @property (nonatomic) pjsua_acc_id localAccountId;
+@property (nonatomic) NSInteger currentCapDev;
+@property (nonatomic, strong) dispatch_queue_t queue;
 @property (nonatomic, strong) NSMutableDictionary<NSString *, NSNumber *> *accIds;          // key -> pjsua_acc_id
 @property (nonatomic, strong) NSMutableDictionary<NSString *, SPAccountConfig *> *accConfigs;
 @property (nonatomic) pjsua_transport_id transportUDP;
@@ -171,6 +175,14 @@ static SPMediaState sp_map_media(pjsua_call_media_status s) {
     return SPMediaStateNone;
 }
 
+/// Native view of a PJSIP video window (MTKView; on macOS PJSIP may hand back its NSWindow).
+static id sp_window_view(pjsua_vid_win_id wid) {
+    if (wid == PJSUA_INVALID_ID) return nil;
+    pjsua_vid_win_info wi;
+    if (pjsua_vid_win_get_info(wid, &wi) != PJ_SUCCESS || !wi.hwnd.info.window) return nil;
+    return (__bridge id)wi.hwnd.info.window;
+}
+
 static NSString *sp_key_for_acc(pjsua_acc_id acc) {
     __block NSString *key = @"";
     @synchronized (gEngine) {
@@ -200,6 +212,19 @@ static SPCallInfo *sp_call_info(pjsua_call_id call_id) {
     info.mediaState = sp_map_media(ci.media_status);
     info.incoming = (ci.role == PJSIP_ROLE_UAS);
     info.connectDuration = ci.connect_duration.sec + ci.connect_duration.msec / 1000.0;
+    info.remoteOfferedVideo = ci.rem_vid_cnt > 0;
+    for (unsigned i = 0; i < ci.media_cnt; i++) {
+        if (ci.media[i].type == PJMEDIA_TYPE_VIDEO && ci.media[i].stream.vid.win_in != PJSUA_INVALID_ID) {
+            info.remoteVideoView = sp_window_view(ci.media[i].stream.vid.win_in);
+            break;
+        }
+    }
+    for (unsigned i = 0; i < ci.media_cnt; i++) {
+        if (ci.media[i].type != PJMEDIA_TYPE_VIDEO || ci.media[i].status == PJSUA_CALL_MEDIA_NONE) continue;
+        if (ci.media[i].dir & PJMEDIA_DIR_DECODING) info.hasVideo = YES;
+        if ((ci.media[i].dir & PJMEDIA_DIR_ENCODING) && pjsua_call_vid_stream_is_running(call_id, (int)i, PJMEDIA_DIR_ENCODING))
+            info.videoTransmitting = YES;
+    }
 
     for (unsigned i = 0; i < ci.media_cnt; i++) {
         if (ci.media[i].type != PJMEDIA_TYPE_AUDIO) continue;
@@ -319,6 +344,24 @@ static void sp_on_call_media_state(pjsua_call_id call_id) {
     if (!info) return;
     sp_notify(^(id<SPSipEngineDelegate> d) {
         if ([d respondsToSelector:@selector(sipEngine:mediaChanged:)]) [d sipEngine:gEngine mediaChanged:info];
+        if ([d respondsToSelector:@selector(sipEngine:videoChanged:)]) [d sipEngine:gEngine videoChanged:info];
+    });
+}
+
+/// Video renderer size changes etc. (MicroSIP: on_call_media_event).
+static void sp_on_call_media_event(pjsua_call_id call_id, unsigned med_idx, pjmedia_event *event) {
+    if (event->type != PJMEDIA_EVENT_FMT_CHANGED && event->type != PJMEDIA_EVENT_KEYFRAME_MISSING) return;
+    if (event->type == PJMEDIA_EVENT_KEYFRAME_MISSING) {
+        pjsua_call_vid_strm_op_param p;
+        pjsua_call_vid_strm_op_param_default(&p);
+        p.med_idx = (int)med_idx;
+        pjsua_call_set_vid_strm(call_id, PJSUA_CALL_VID_STRM_SEND_KEYFRAME, &p);
+        return;
+    }
+    SPCallInfo *info = sp_call_info(call_id);
+    if (!info) return;
+    sp_notify(^(id<SPSipEngineDelegate> d) {
+        if ([d respondsToSelector:@selector(sipEngine:videoChanged:)]) [d sipEngine:gEngine videoChanged:info];
     });
 }
 
@@ -423,6 +466,8 @@ static void sp_log_writer(int level, const char *data, int len) {
         _accIds = [NSMutableDictionary dictionary];
         _accConfigs = [NSMutableDictionary dictionary];
         _localAccountId = PJSUA_INVALID_ID;
+        _currentCapDev = NSNotFound;
+        _queue = dispatch_queue_create("sipphone.engine", DISPATCH_QUEUE_SERIAL);
         _transportUDP = _transportTCP = _transportTLS = PJSUA_INVALID_ID;
         _retained = [NSMutableArray array];
         _recorders = [NSMutableDictionary dictionary];
@@ -474,6 +519,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     ua_cfg.cb.on_incoming_call = &sp_on_incoming_call;
     ua_cfg.cb.on_call_state = &sp_on_call_state;
     ua_cfg.cb.on_call_media_state = &sp_on_call_media_state;
+    ua_cfg.cb.on_call_media_event = &sp_on_call_media_event;
     ua_cfg.cb.on_pager2 = &sp_on_pager2;
     ua_cfg.cb.on_pager_status2 = &sp_on_pager_status2;
     ua_cfg.cb.on_mwi_info = &sp_on_mwi_info;
@@ -548,7 +594,8 @@ static void sp_log_writer(int level, const char *data, int len) {
             pj_pool_t *pool = pjsua_pool_create("lacc", 512, 512);
             if (pjsua_acc_get_config(lid, pool, &lc) == PJ_SUCCESS) {
                 lc.vid_in_auto_show = PJ_FALSE;
-                lc.vid_out_auto_transmit = PJ_FALSE;
+                lc.vid_out_auto_transmit = config.videoEnabled ? PJ_TRUE : PJ_FALSE;
+                lc.vid_cap_dev = [self preferredCaptureDevice];
                 pjsua_acc_modify(lid, &lc);
             }
             pj_pool_release(pool);
@@ -558,7 +605,8 @@ static void sp_log_writer(int level, const char *data, int len) {
     if (config.manualAudioActivation) {
         pjsua_set_no_snd_dev();
     }
-    [self applyAudioCodecOrder:config.audioCodecs];
+    [self x_applyAudioCodecOrder:config.audioCodecs];
+    [self configureVideoCodecs];
     return YES;
 }
 
@@ -571,6 +619,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     pjsua_destroy();
     self.localAccountId = PJSUA_INVALID_ID;
     @synchronized (self) { [self.accIds removeAllObjects]; }
+    _currentCapDev = NSNotFound;
 }
 
 #pragma mark Account
@@ -650,9 +699,12 @@ static void sp_log_writer(int level, const char *data, int len) {
     cfg->publish_enabled = a.publish ? PJ_TRUE : PJ_FALSE;
     cfg->mwi_enabled = a.mwi ? PJ_TRUE : PJ_FALSE;
 
-    // Audio only by default (MicroSIP offers video only on an explicit video call).
+    // Video: windows are embedded by the app (not shown by PJSIP); the camera is sent
+    // whenever a video stream is negotiated. Audio-only calls simply have vid_cnt = 0.
     cfg->vid_in_auto_show = PJ_FALSE;
-    cfg->vid_out_auto_transmit = PJ_FALSE;
+    cfg->vid_out_auto_transmit = self.config.videoEnabled ? PJ_TRUE : PJ_FALSE;
+    cfg->vid_cap_dev = [self preferredCaptureDevice];
+    cfg->vid_rend_dev = PJMEDIA_VID_DEFAULT_RENDER_DEV;
 
     // Push notification support (RFC 8599) for iOS.
     if (a.registerContactURIParams.length) cfg->reg_contact_uri_params = [self keep:a.registerContactURIParams];
@@ -677,10 +729,10 @@ static void sp_log_writer(int level, const char *data, int len) {
     }
 }
 
-- (BOOL)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key error:(NSError **)error {
+- (BOOL)x_addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key error:(NSError **)error {
     if (!self.isRunning) { if (error) *error = sp_error(PJ_EINVALIDOP, @"engine not running"); return NO; }
     sp_register_thread();
-    [self removeAccountWithKey:key];
+    [self x_removeAccountWithKey:key];
     if (!account.username.length) return YES;
     @synchronized (self) { self.accConfigs[key] = account; }
     pjsua_acc_config cfg;
@@ -708,7 +760,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     return YES;
 }
 
-- (void)removeAccountWithKey:(NSString *)key {
+- (void)x_removeAccountWithKey:(NSString *)key {
     NSNumber *n;
     @synchronized (self) { n = self.accIds[key]; [self.accIds removeObjectForKey:key]; [self.accConfigs removeObjectForKey:key]; }
     if (n && self.isRunning && pjsua_acc_is_valid(n.intValue)) {
@@ -717,17 +769,20 @@ static void sp_log_writer(int level, const char *data, int len) {
     }
 }
 
-- (void)removeAllAccounts {
+- (void)x_removeAllAccounts {
     NSArray *keys;
     @synchronized (self) { keys = self.accIds.allKeys; }
-    for (NSString *k in keys) [self removeAccountWithKey:k];
+    for (NSString *k in keys) [self x_removeAccountWithKey:k];
 }
 
 - (void)setDefaultAccountKey:(NSString *)key {
     _defaultAccountKey = [key copy];
-    NSNumber *n;
-    @synchronized (self) { n = key.length ? self.accIds[key] : nil; }
-    if (n && self.isRunning && pjsua_acc_is_valid(n.intValue)) { sp_register_thread(); pjsua_acc_set_default(n.intValue); }
+    NSString *k = [key copy];
+    [self async:^{
+        NSNumber *n;
+        @synchronized (self) { n = k.length ? self.accIds[k] : nil; }
+        if (n && self.isRunning && pjsua_acc_is_valid(n.intValue)) pjsua_acc_set_default(n.intValue);
+    }];
 }
 
 - (void)forEachAccount:(void (^)(pjsua_acc_id acc))block {
@@ -736,7 +791,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     for (NSNumber *n in ids) if (pjsua_acc_is_valid(n.intValue)) block(n.intValue);
 }
 
-- (void)refreshRegistration {
+- (void)x_refreshRegistration {
     if (!self.isRunning) return;
     sp_register_thread();
     [self forEachAccount:^(pjsua_acc_id acc) {
@@ -746,7 +801,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     }];
 }
 
-- (void)unregister {
+- (void)x_unregister {
     if (!self.isRunning) return;
     sp_register_thread();
     [self forEachAccount:^(pjsua_acc_id acc) { pjsua_acc_set_registration(acc, PJ_FALSE); }];
@@ -778,13 +833,29 @@ static void sp_log_writer(int level, const char *data, int len) {
     opt->vid_cnt = 0;
 }
 
-- (NSInteger)makeCall:(NSString *)destination headers:(NSDictionary<NSString *,NSString *> *)headers accountKey:(NSString *)key error:(NSError **)error {
+- (void)setting:(pjsua_call_setting *)opt video:(BOOL)video {
+    [self audioOnlySetting:opt];
+    opt->vid_cnt = (video && self.config.videoEnabled && pjsua_vid_dev_count() > 0) ? 1 : 0;
+}
+
+/// Keeps the call's current video stream when re-INVITEing (e.g. unhold).
+- (void)setting:(pjsua_call_setting *)opt keepingVideoOf:(pjsua_call_id)callId {
+    pjsua_call_info ci;
+    BOOL video = NO;
+    if (pjsua_call_get_info(callId, &ci) == PJ_SUCCESS) {
+        for (unsigned i = 0; i < ci.media_cnt; i++)
+            if (ci.media[i].type == PJMEDIA_TYPE_VIDEO && ci.media[i].status != PJSUA_CALL_MEDIA_NONE) video = YES;
+    }
+    [self setting:opt video:video];
+}
+
+- (NSInteger)x_makeCall:(NSString *)destination headers:(NSDictionary<NSString *,NSString *> *)headers accountKey:(NSString *)key video:(BOOL)video error:(NSError **)error {
     if (!self.isRunning) { if (error) *error = sp_error(PJ_EINVALIDOP, @"engine not running"); return -1; }
     sp_register_thread();
     NSString *uri = [self sipURIForNumber:destination accountKey:key];
     pj_str_t dst = [self keep:uri];
     pjsua_call_setting opt;
-    [self audioOnlySetting:&opt];
+    [self setting:&opt video:video];
 
     pjsua_msg_data md;
     pjsua_msg_data_init(&md);
@@ -801,15 +872,15 @@ static void sp_log_writer(int level, const char *data, int len) {
     return cid;
 }
 
-- (BOOL)answerCall:(NSInteger)callId code:(NSInteger)code {
+- (BOOL)x_answerCall:(NSInteger)callId code:(NSInteger)code video:(BOOL)video {
     if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     pjsua_call_setting opt;
-    [self audioOnlySetting:&opt];
+    [self setting:&opt video:video];
     return pjsua_call_answer2((pjsua_call_id)callId, &opt, (unsigned)(code ?: 200), NULL, NULL) == PJ_SUCCESS;
 }
 
-- (BOOL)hangupCall:(NSInteger)callId code:(NSInteger)code {
+- (BOOL)x_hangupCall:(NSInteger)callId code:(NSInteger)code {
     if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     return pjsua_call_hangup((pjsua_call_id)callId, (unsigned)code, NULL, NULL) == PJ_SUCCESS;
@@ -821,7 +892,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     return sp_key_for_acc(ci.acc_id);
 }
 
-- (BOOL)redirectCall:(NSInteger)callId to:(NSString *)destination {
+- (BOOL)x_redirectCall:(NSInteger)callId to:(NSString *)destination {
     if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     pjsua_msg_data md;
@@ -835,23 +906,23 @@ static void sp_log_writer(int level, const char *data, int len) {
     return st == PJ_SUCCESS;
 }
 
-- (void)hangupAll {
+- (void)x_hangupAll {
     if (!self.isRunning) return;
     sp_register_thread();
     pjsua_call_hangup_all();
 }
 
-- (BOOL)setHold:(BOOL)hold callId:(NSInteger)callId {
+- (BOOL)x_setHold:(BOOL)hold callId:(NSInteger)callId {
     if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     if (hold) return pjsua_call_set_hold((pjsua_call_id)callId, NULL) == PJ_SUCCESS;
     pjsua_call_setting opt;
-    [self audioOnlySetting:&opt];
+    [self setting:&opt keepingVideoOf:(pjsua_call_id)callId];
     opt.flag = PJSUA_CALL_UNHOLD;
     return pjsua_call_reinvite2((pjsua_call_id)callId, &opt, NULL) == PJ_SUCCESS;
 }
 
-- (BOOL)sendDTMF:(NSString *)digits callId:(NSInteger)callId method:(SPDTMFMethod)method {
+- (BOOL)x_sendDTMF:(NSString *)digits callId:(NSInteger)callId method:(SPDTMFMethod)method {
     if (!self.isRunning || !pjsua_call_has_media((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     pjsua_call_send_dtmf_param p;
@@ -861,21 +932,21 @@ static void sp_log_writer(int level, const char *data, int len) {
     return pjsua_call_send_dtmf((pjsua_call_id)callId, &p) == PJ_SUCCESS;
 }
 
-- (BOOL)transferCall:(NSInteger)callId to:(NSString *)destination {
+- (BOOL)x_transferCall:(NSInteger)callId to:(NSString *)destination {
     if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
     sp_register_thread();
     pj_str_t dst = [self keep:[self sipURIForNumber:destination accountKey:[self keyForCall:callId]]];
     return pjsua_call_xfer((pjsua_call_id)callId, &dst, NULL) == PJ_SUCCESS;
 }
 
-- (BOOL)attendedTransferCall:(NSInteger)callId toCall:(NSInteger)otherCallId {
+- (BOOL)x_attendedTransferCall:(NSInteger)callId toCall:(NSInteger)otherCallId {
     if (!self.isRunning) return NO;
     sp_register_thread();
     return pjsua_call_xfer_replaces((pjsua_call_id)callId, (pjsua_call_id)otherCallId, PJSUA_XFER_NO_REQUIRE_REPLACES, NULL) == PJ_SUCCESS;
 }
 
 /// MicroSIP: conference button — joins the audio of every active call.
-- (void)conferenceAll {
+- (void)x_conferenceAll {
     if (!self.isRunning) return;
     sp_register_thread();
     pjsua_call_id ids[PJSUA_MAX_CALLS];
@@ -886,7 +957,7 @@ static void sp_log_writer(int level, const char *data, int len) {
         pjsua_call_info ci;
         if (pjsua_call_get_info(ids[i], &ci) != PJ_SUCCESS) continue;
         if (ci.media_status == PJSUA_CALL_MEDIA_LOCAL_HOLD) {
-            pjsua_call_setting opt; [self audioOnlySetting:&opt]; opt.flag = PJSUA_CALL_UNHOLD;
+            pjsua_call_setting opt; [self setting:&opt keepingVideoOf:ids[i]]; opt.flag = PJSUA_CALL_UNHOLD;
             pjsua_call_reinvite2(ids[i], &opt, NULL);
         }
         if (ci.conf_slot != PJSUA_INVALID_ID) [slots addObject:@(ci.conf_slot)];
@@ -916,9 +987,154 @@ static void sp_log_writer(int level, const char *data, int len) {
     return r;
 }
 
+#pragma mark Video
+
+- (pjmedia_vid_dev_index)preferredCaptureDevice {
+    unsigned count = pjsua_vid_dev_count();
+    for (unsigned i = 0; i < count; i++) {
+        pjmedia_vid_dev_info vdi;
+        if (pjsua_vid_dev_get_info(i, &vdi) != PJ_SUCCESS || vdi.dir != PJMEDIA_DIR_CAPTURE) continue;
+        NSString *name = [[NSString stringWithUTF8String:vdi.name] lowercaseString];
+        if ([name containsString:@"front"] || [name containsString:@"facetime"]) return (pjmedia_vid_dev_index)i;
+    }
+    return PJMEDIA_VID_DEFAULT_CAPTURE_DEV;
+}
+
+- (NSArray<NSNumber *> *)captureDevices {
+    NSMutableArray *r = [NSMutableArray array];
+    unsigned count = pjsua_vid_dev_count();
+    for (unsigned i = 0; i < count; i++) {
+        pjmedia_vid_dev_info vdi;
+        if (pjsua_vid_dev_get_info(i, &vdi) == PJ_SUCCESS && vdi.dir == PJMEDIA_DIR_CAPTURE
+            && strcmp(vdi.driver, "Colorbar") != 0 && strcmp(vdi.driver, "AVI") != 0) [r addObject:@(i)];
+    }
+    return r;
+}
+
+- (NSInteger)videoDeviceCount {
+    if (!self.isRunning) return 0;
+    sp_register_thread();
+    return (NSInteger)[self captureDevices].count;
+}
+
+/// H.264 first (Grandstream GXV / Yealink video phones use it), sensible bitrate and size.
+- (void)configureVideoCodecs {
+    if (!self.isRunning) return;
+    pjsua_codec_info ci[32];
+    unsigned count = 32;
+    if (pjsua_vid_enum_codecs(ci, &count) != PJ_SUCCESS) return;
+    for (unsigned i = 0; i < count; i++) {
+        NSString *cid = sp_nsstr(&ci[i].codec_id);
+        BOOL h264 = [cid.uppercaseString hasPrefix:@"H264"];
+        pjsua_vid_codec_set_priority(&ci[i].codec_id, self.config.videoEnabled ? (h264 ? 255 : 128) : 0);
+        if (!h264 || !self.config.videoEnabled) continue;
+        pjmedia_vid_codec_param p;
+        if (pjsua_vid_codec_get_param(&ci[i].codec_id, &p) != PJ_SUCCESS) continue;
+        p.enc_fmt.det.vid.size.w = 640;
+        p.enc_fmt.det.vid.size.h = 480;
+        p.enc_fmt.det.vid.fps.num = 25;
+        p.enc_fmt.det.vid.fps.denum = 1;
+        if (self.config.videoBitrateKbps > 0) {
+            p.enc_fmt.det.vid.avg_bps = (pj_uint32_t)(self.config.videoBitrateKbps * 1000);
+            p.enc_fmt.det.vid.max_bps = (pj_uint32_t)(self.config.videoBitrateKbps * 1500);
+        }
+        pjsua_vid_codec_set_param(&ci[i].codec_id, &p);
+    }
+}
+
+- (pjsua_vid_win_id)incomingWindowForCall:(pjsua_call_id)callId {
+    pjsua_call_info ci;
+    if (pjsua_call_get_info(callId, &ci) != PJ_SUCCESS) return PJSUA_INVALID_ID;
+    for (unsigned i = 0; i < ci.media_cnt; i++) {
+        if (ci.media[i].type == PJMEDIA_TYPE_VIDEO && ci.media[i].stream.vid.win_in != PJSUA_INVALID_ID)
+            return ci.media[i].stream.vid.win_in;
+    }
+    return PJSUA_INVALID_ID;
+}
+
+- (void)x_startPreview {
+    if (!self.isRunning || !self.config.videoEnabled) return;
+    pjmedia_vid_dev_index dev = [self currentCaptureDevice];
+    pjsua_vid_win_id wid = pjsua_vid_preview_get_win(dev);
+    if (wid == PJSUA_INVALID_ID) {
+        pjsua_vid_preview_param pp;
+        pjsua_vid_preview_param_default(&pp);
+        pp.show = PJ_FALSE;
+        if (pjsua_vid_preview_start(dev, &pp) != PJ_SUCCESS) return;
+        wid = pjsua_vid_preview_get_win(dev);
+    }
+    id view = sp_window_view(wid);
+    sp_notify(^(id<SPSipEngineDelegate> d) {
+        if ([d respondsToSelector:@selector(sipEngine:previewView:)]) [d sipEngine:gEngine previewView:view];
+    });
+}
+
+- (void)x_stopPreview {
+    if (!self.isRunning) return;
+    sp_register_thread();
+    for (NSNumber *d in [self captureDevices]) {
+        if (pjsua_vid_preview_get_win(d.intValue) != PJSUA_INVALID_ID) pjsua_vid_preview_stop(d.intValue);
+    }
+    sp_notify(^(id<SPSipEngineDelegate> d) {
+        if ([d respondsToSelector:@selector(sipEngine:previewView:)]) [d sipEngine:gEngine previewView:nil];
+    });
+}
+
+- (pjmedia_vid_dev_index)currentCaptureDevice {
+    if (_currentCapDev == NSNotFound || _currentCapDev < 0) _currentCapDev = [self preferredCaptureDevice];
+    return (pjmedia_vid_dev_index)_currentCapDev;
+}
+
+- (BOOL)x_setVideoTransmit:(BOOL)on callId:(NSInteger)callId {
+    if (!self.isRunning || !pjsua_call_is_active((pjsua_call_id)callId)) return NO;
+    sp_register_thread();
+    pjsua_call_vid_strm_op_param p;
+    pjsua_call_vid_strm_op_param_default(&p);
+    p.cap_dev = [self currentCaptureDevice];
+    pjsua_call_info ci;
+    BOOL hasVideo = NO;
+    if (pjsua_call_get_info((pjsua_call_id)callId, &ci) == PJ_SUCCESS) {
+        for (unsigned i = 0; i < ci.media_cnt; i++)
+            if (ci.media[i].type == PJMEDIA_TYPE_VIDEO && ci.media[i].status != PJSUA_CALL_MEDIA_NONE) hasVideo = YES;
+    }
+    if (on && !hasVideo) {
+        p.dir = PJMEDIA_DIR_ENCODING_DECODING;
+        return pjsua_call_set_vid_strm((pjsua_call_id)callId, PJSUA_CALL_VID_STRM_ADD, &p) == PJ_SUCCESS;
+    }
+    return pjsua_call_set_vid_strm((pjsua_call_id)callId, on ? PJSUA_CALL_VID_STRM_START_TRANSMIT : PJSUA_CALL_VID_STRM_STOP_TRANSMIT, &p) == PJ_SUCCESS;
+}
+
+- (void)x_switchCameraForCall:(NSInteger)callId {
+    if (!self.isRunning) return;
+    sp_register_thread();
+    NSArray<NSNumber *> *devs = [self captureDevices];
+    if (devs.count < 2) return;
+    NSUInteger idx = [devs indexOfObject:@([self currentCaptureDevice])];
+    NSInteger next = devs[(idx == NSNotFound ? 0 : idx + 1) % devs.count].integerValue;
+    BOOL previewing = pjsua_vid_preview_get_win([self currentCaptureDevice]) != PJSUA_INVALID_ID;
+    if (previewing) pjsua_vid_preview_stop([self currentCaptureDevice]);
+    _currentCapDev = next;
+    if (previewing) [self x_startPreview];
+    if (callId >= 0 && pjsua_call_is_active((pjsua_call_id)callId)) {
+        pjsua_call_vid_strm_op_param p;
+        pjsua_call_vid_strm_op_param_default(&p);
+        p.cap_dev = (pjmedia_vid_dev_index)next;
+        pjsua_call_set_vid_strm((pjsua_call_id)callId, PJSUA_CALL_VID_STRM_CHANGE_CAP_DEV, &p);
+    }
+}
+
+- (void)x_setCaptureOrientation:(NSInteger)pjOrient {
+    if (!self.isRunning) return;
+    sp_register_thread();
+    pjmedia_orient o = (pjmedia_orient)pjOrient;
+    for (int i = (int)pjsua_vid_dev_count() - 1; i >= 0; i--) {
+        pjsua_vid_dev_set_setting(i, PJMEDIA_VID_DEV_CAP_ORIENTATION, &o, PJ_TRUE);
+    }
+}
+
 #pragma mark Audio
 
-- (void)applyLevels {
+- (void)x_applyLevels {
     if (!self.isRunning) return;
     sp_register_thread();
     // Port 0 is the sound device: rx = microphone → bridge, tx = bridge → speaker.
@@ -926,13 +1142,13 @@ static void sp_log_writer(int level, const char *data, int len) {
     pjsua_conf_adjust_tx_level(0, self.speakerMuted ? 0.0f : self.speakerLevel);
 }
 
-- (void)setMicrophoneMuted:(BOOL)m { _microphoneMuted = m; [self applyLevels]; }
-- (void)setSpeakerMuted:(BOOL)m { _speakerMuted = m; [self applyLevels]; }
-- (void)setMicrophoneLevel:(float)l { _microphoneLevel = l; [self applyLevels]; }
-- (void)setSpeakerLevel:(float)l { _speakerLevel = l; [self applyLevels]; }
+- (void)setMicrophoneMuted:(BOOL)m { _microphoneMuted = m; [self async:^{ [self x_applyLevels]; }]; }
+- (void)setSpeakerMuted:(BOOL)m { _speakerMuted = m; [self async:^{ [self x_applyLevels]; }]; }
+- (void)setMicrophoneLevel:(float)l { _microphoneLevel = l; [self async:^{ [self x_applyLevels]; }]; }
+- (void)setSpeakerLevel:(float)l { _speakerLevel = l; [self async:^{ [self x_applyLevels]; }]; }
 
 /// iOS + CallKit: sound device may only be opened once the audio session is active.
-- (void)activateAudio {
+- (void)x_activateAudio {
     if (!self.isRunning) return;
     sp_register_thread();
     pjsua_set_no_snd_dev();
@@ -952,16 +1168,16 @@ static void sp_log_writer(int level, const char *data, int len) {
             }
         }
     }
-    [self applyLevels];
+    [self x_applyLevels];
 }
 
-- (void)deactivateAudio {
+- (void)x_deactivateAudio {
     if (!self.isRunning) return;
     sp_register_thread();
     pjsua_set_no_snd_dev();
 }
 
-- (BOOL)startRecordingCall:(NSInteger)callId toFile:(NSString *)path {
+- (BOOL)x_startRecordingCall:(NSInteger)callId toFile:(NSString *)path {
     if (!self.isRunning) return NO;
     @synchronized (self) { if (self.recorders[@(callId)]) return NO; }
     sp_register_thread();
@@ -978,7 +1194,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     return YES;
 }
 
-- (void)stopRecordingCall:(NSInteger)callId {
+- (void)x_stopRecordingCall:(NSInteger)callId {
     NSNumber *rid;
     @synchronized (self) { rid = self.recorders[@(callId)]; [self.recorders removeObjectForKey:@(callId)]; }
     if (!rid) return;
@@ -988,14 +1204,13 @@ static void sp_log_writer(int level, const char *data, int len) {
 
 #pragma mark Messaging & presence
 
-- (NSString *)sendMessage:(NSString *)body to:(NSString *)destination accountKey:(NSString *)key {
+- (NSString *)x_sendMessage:(NSString *)body to:(NSString *)destination accountKey:(NSString *)key token:(NSString *)token {
     if (!self.isRunning) return nil;
     sp_register_thread();
     pjsua_acc_id acc = [self accForKey:key];
     pj_str_t to = [self keep:[self sipURIForNumber:destination accountKey:key]];
     pj_str_t content = [self keep:body];
     pj_str_t mime = pj_str("text/plain");
-    NSString *token = NSUUID.UUID.UUIDString;
     void *ud = (__bridge_retained void *)token;
     if (pjsua_im_send(acc, &to, &mime, &content, NULL, ud) != PJ_SUCCESS) {
         (void)(__bridge_transfer NSString *)ud;
@@ -1004,7 +1219,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     return token;
 }
 
-- (void)subscribeBuddy:(NSString *)destination {
+- (void)x_subscribeBuddy:(NSString *)destination {
     if (!self.isRunning || self.buddies[destination]) return;
     sp_register_thread();
     pjsua_buddy_config bc;
@@ -1015,7 +1230,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     if (pjsua_buddy_add(&bc, &bid) == PJ_SUCCESS) self.buddies[destination] = @(bid);
 }
 
-- (void)unsubscribeBuddy:(NSString *)destination {
+- (void)x_unsubscribeBuddy:(NSString *)destination {
     NSNumber *bid = self.buddies[destination];
     if (!bid || !self.isRunning) return;
     sp_register_thread();
@@ -1023,7 +1238,7 @@ static void sp_log_writer(int level, const char *data, int len) {
     [self.buddies removeObjectForKey:destination];
 }
 
-- (void)publishOnline:(BOOL)online {
+- (void)x_publishOnline:(BOOL)online {
     if (!self.isRunning) return;
     sp_register_thread();
     [self forEachAccount:^(pjsua_acc_id acc) { pjsua_acc_set_online_status(acc, online ? PJ_TRUE : PJ_FALSE); }];
@@ -1040,7 +1255,7 @@ static void sp_log_writer(int level, const char *data, int len) {
 #pragma mark Network
 
 /// MicroSIP: OnTimerNetworkChange → pjsua_handle_ip_change.
-- (void)handleNetworkChange {
+- (void)x_handleNetworkChange {
     if (!self.isRunning) return;
     sp_register_thread();
     pjsua_ip_change_param p;
@@ -1050,7 +1265,7 @@ static void sp_log_writer(int level, const char *data, int len) {
 
 #pragma mark Codecs
 
-- (NSArray<SPCodecInfo *> *)availableAudioCodecs {
+- (NSArray<SPCodecInfo *> *)x_availableAudioCodecs {
     if (!self.isRunning) return @[];
     sp_register_thread();
     pjsua_codec_info ci[64];
@@ -1067,7 +1282,7 @@ static void sp_log_writer(int level, const char *data, int len) {
 }
 
 /// MicroSIP: PJAudioCodecs — disable all, then enable the configured list in order.
-- (void)applyAudioCodecOrder:(NSArray<NSString *> *)codecs {
+- (void)x_applyAudioCodecOrder:(NSArray<NSString *> *)codecs {
     if (!self.isRunning || codecs.count == 0) return;
     sp_register_thread();
     pjsua_codec_info ci[64];
@@ -1080,6 +1295,93 @@ static void sp_log_writer(int level, const char *data, int len) {
         pjsua_codec_set_priority(&id, (pj_uint8_t)MAX(prio, 1));
         prio--;
     }
+}
+
+#pragma mark - Public API (asynchronous)
+//
+// PJSIP's Metal video renderer synchronously hops to the main thread while a PJSIP
+// worker holds call/dialog locks. If the main thread were blocked in a PJSUA call at
+// that moment, both would wait forever. So the main thread never calls PJSUA: every
+// operation below runs on a private serial queue, results come back on main.
+
+- (void)async:(dispatch_block_t)block {
+    dispatch_async(self.queue, ^{ sp_register_thread(); block(); });
+}
+
+- (void)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key completion:(void (^)(NSError *))completion {
+    [self async:^{
+        NSError *err = nil;
+        [self x_addOrUpdateAccount:account key:key error:&err];
+        if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(err); });
+    }];
+}
+- (void)removeAccountWithKey:(NSString *)key { [self async:^{ [self x_removeAccountWithKey:key]; }]; }
+- (void)removeAllAccounts { [self async:^{ [self x_removeAllAccounts]; }]; }
+- (void)refreshRegistration { [self async:^{ [self x_refreshRegistration]; }]; }
+- (void)unregister { [self async:^{ [self x_unregister]; }]; }
+
+- (void)makeCall:(NSString *)destination headers:(NSDictionary<NSString *,NSString *> *)headers accountKey:(NSString *)key
+           video:(BOOL)video completion:(void (^)(NSInteger, NSError *))completion {
+    [self async:^{
+        NSError *err = nil;
+        NSInteger cid = [self x_makeCall:destination headers:headers accountKey:key video:video error:&err];
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(cid, err); });
+    }];
+}
+- (BOOL)answerCall:(NSInteger)callId code:(NSInteger)code video:(BOOL)video { [self async:^{ [self x_answerCall:callId code:code video:video]; }]; return YES; }
+- (BOOL)hangupCall:(NSInteger)callId code:(NSInteger)code { [self async:^{ [self x_hangupCall:callId code:code]; }]; return YES; }
+- (BOOL)redirectCall:(NSInteger)callId to:(NSString *)destination { [self async:^{ [self x_redirectCall:callId to:destination]; }]; return YES; }
+- (void)hangupAll { [self async:^{ [self x_hangupAll]; }]; }
+- (BOOL)setHold:(BOOL)hold callId:(NSInteger)callId { [self async:^{ [self x_setHold:hold callId:callId]; }]; return YES; }
+- (BOOL)sendDTMF:(NSString *)digits callId:(NSInteger)callId method:(SPDTMFMethod)method { [self async:^{ [self x_sendDTMF:digits callId:callId method:method]; }]; return YES; }
+- (BOOL)transferCall:(NSInteger)callId to:(NSString *)destination { [self async:^{ [self x_transferCall:callId to:destination]; }]; return YES; }
+- (BOOL)attendedTransferCall:(NSInteger)callId toCall:(NSInteger)otherCallId { [self async:^{ [self x_attendedTransferCall:callId toCall:otherCallId]; }]; return YES; }
+- (void)conferenceAll { [self async:^{ [self x_conferenceAll]; }]; }
+
+- (void)requestPreview:(BOOL)on { [self async:^{ if (on) [self x_startPreview]; else [self x_stopPreview]; }]; }
+- (void)stopPreview { [self requestPreview:NO]; }
+- (BOOL)setVideoTransmit:(BOOL)on callId:(NSInteger)callId { [self async:^{ [self x_setVideoTransmit:on callId:callId]; }]; return YES; }
+- (void)switchCameraForCall:(NSInteger)callId { [self async:^{ [self x_switchCameraForCall:callId]; }]; }
+- (void)setCaptureOrientation:(NSInteger)pjOrient { [self async:^{ [self x_setCaptureOrientation:pjOrient]; }]; }
+
+- (void)activateAudio { [self async:^{ [self x_activateAudio]; }]; }
+- (void)deactivateAudio { [self async:^{ [self x_deactivateAudio]; }]; }
+- (BOOL)startRecordingCall:(NSInteger)callId toFile:(NSString *)path { [self async:^{ [self x_startRecordingCall:callId toFile:path]; }]; return YES; }
+- (void)stopRecordingCall:(NSInteger)callId { [self async:^{ [self x_stopRecordingCall:callId]; }]; }
+
+- (NSString *)sendMessage:(NSString *)body to:(NSString *)destination accountKey:(NSString *)key {
+    if (!self.isRunning) return nil;
+    NSString *token = NSUUID.UUID.UUIDString;
+    [self async:^{
+        if (![self x_sendMessage:body to:destination accountKey:key token:token]) {
+            sp_notify(^(id<SPSipEngineDelegate> d) {
+                if ([d respondsToSelector:@selector(sipEngine:messageStatusTo:token:code:reason:)])
+                    [d sipEngine:gEngine messageStatusTo:destination token:token code:500 reason:@"send failed"];
+            });
+        }
+    }];
+    return token;
+}
+- (void)subscribeBuddy:(NSString *)destination { [self async:^{ [self x_subscribeBuddy:destination]; }]; }
+- (void)unsubscribeBuddy:(NSString *)destination { [self async:^{ [self x_unsubscribeBuddy:destination]; }]; }
+- (void)publishOnline:(BOOL)online { [self async:^{ [self x_publishOnline:online]; }]; }
+- (void)handleNetworkChange { [self async:^{ [self x_handleNetworkChange]; }]; }
+- (void)applyAudioCodecOrder:(NSArray<NSString *> *)codecs { [self async:^{ [self x_applyAudioCodecOrder:codecs]; }]; }
+- (void)availableAudioCodecs:(void (^)(NSArray<SPCodecInfo *> *))completion {
+    [self async:^{
+        NSArray *r = [self x_availableAudioCodecs];
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(r); });
+    }];
+}
+
+/// Stops the engine on its queue; `completion` runs on main afterwards.
+- (void)shutdown:(dispatch_block_t)completion {
+    [self async:^{
+        [self x_hangupAll];
+        [self x_unregister];
+        [self stop];
+        if (completion) dispatch_async(dispatch_get_main_queue(), completion);
+    }];
 }
 
 @end

@@ -22,10 +22,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    func applicationWillTerminate(_ notification: Notification) {
-        PhoneManager.shared.engine.hangupAll()
-        PhoneManager.shared.engine.unregister()
-        PhoneManager.shared.engine.stop()
+    /// The engine shuts down on its own queue (never block the main thread on PJSUA).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard PhoneManager.shared.engine.isRunning else { return .terminateNow }
+        PhoneManager.shared.engine.shutdown { NSApp.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 
     /// Handles sip:/tel: links (MicroSIP: command line "microsip.exe 123").

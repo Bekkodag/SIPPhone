@@ -70,6 +70,10 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 /// When YES the engine starts without opening the sound device. Used on iOS where
 /// CallKit owns the audio session; call -activateAudio from provider:didActivateAudioSession:.
 @property (nonatomic) BOOL manualAudioActivation;
+/// Video calls (H.264 via VideoToolbox). MicroSIP: _GLOBAL_VIDEO / disableVideo.
+@property (nonatomic) BOOL videoEnabled;
+/// Target video bitrate in kbit/s (0 = PJSIP default).
+@property (nonatomic) NSInteger videoBitrateKbps;
 @end
 
 /// One SIP account. Mirrors MicroSIP's `struct Account` (global.h).
@@ -117,6 +121,14 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic) BOOL secureMedia;
 @property (nonatomic, copy) NSString *codec;
 @property (nonatomic, copy) NSDictionary<NSString *, NSString *> *headers;
+/// A video stream is negotiated and active.
+@property (nonatomic) BOOL hasVideo;
+/// We are sending our camera.
+@property (nonatomic) BOOL videoTransmitting;
+/// The remote side offered video (incoming call or re-INVITE).
+@property (nonatomic) BOOL remoteOfferedVideo;
+/// Native view showing the remote video (UIView / NSView, or NSWindow on macOS), if any.
+@property (nonatomic, strong, nullable) id remoteVideoView;
 @end
 
 @interface SPCodecInfo : NSObject
@@ -133,6 +145,10 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (void)sipEngine:(SPSipEngine *)engine incomingCall:(SPCallInfo *)call;
 - (void)sipEngine:(SPSipEngine *)engine callChanged:(SPCallInfo *)call;
 - (void)sipEngine:(SPSipEngine *)engine mediaChanged:(SPCallInfo *)call;
+/// Video window created, resized or removed — re-fetch -videoViewForCall:.
+- (void)sipEngine:(SPSipEngine *)engine videoChanged:(SPCallInfo *)call;
+/// Local camera preview view (nil when stopped).
+- (void)sipEngine:(SPSipEngine *)engine previewView:(nullable id)view;
 - (void)sipEngine:(SPSipEngine *)engine messageFrom:(NSString *)from name:(NSString *)name body:(NSString *)body contentType:(NSString *)contentType;
 - (void)sipEngine:(SPSipEngine *)engine messageStatusTo:(NSString *)to token:(NSString *)token code:(NSInteger)code reason:(NSString *)reason;
 - (void)sipEngine:(SPSipEngine *)engine mwiNew:(NSInteger)newMessages old:(NSInteger)oldMessages;
@@ -152,10 +168,12 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 // Lifecycle (MicroSIP: PJCreate / PJDestroy)
 - (BOOL)startWithConfig:(SPEngineConfig *)config error:(NSError **)error;
 - (void)stop;
+/// Hangs up, unregisters and destroys PJSUA on the engine queue (use at app exit).
+- (void)shutdown:(nullable dispatch_block_t)completion;
 
 // Accounts (MicroSIP: PJAccountAdd / PJAccountDelete). MicroSIP keeps many accounts
 // but registers one at a time; here every added account is registered at once.
-- (BOOL)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key error:(NSError **)error;
+- (void)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key completion:(nullable void (^)(NSError * _Nullable error))completion;
 - (void)removeAccountWithKey:(NSString *)key;
 - (void)removeAllAccounts;
 /// Account used for outgoing calls/messages when none is given.
@@ -165,8 +183,10 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (NSString *)sipURIForNumber:(NSString *)number accountKey:(nullable NSString *)key;
 
 // Calls
-- (NSInteger)makeCall:(NSString *)destination headers:(nullable NSDictionary<NSString *, NSString *> *)headers accountKey:(nullable NSString *)key error:(NSError **)error;
-- (BOOL)answerCall:(NSInteger)callId code:(NSInteger)code;
+/// `completion` runs on the main queue with the PJSUA call id (or -1 and an error).
+- (void)makeCall:(NSString *)destination headers:(nullable NSDictionary<NSString *, NSString *> *)headers accountKey:(nullable NSString *)key
+           video:(BOOL)video completion:(void (^)(NSInteger callId, NSError * _Nullable error))completion;
+- (BOOL)answerCall:(NSInteger)callId code:(NSInteger)code video:(BOOL)video;
 - (BOOL)hangupCall:(NSInteger)callId code:(NSInteger)code;
 /// Call forwarding (MicroSIP: forwarding/forwardingNumber) — answers with 302 and a Contact.
 - (BOOL)redirectCall:(NSInteger)callId to:(NSString *)destination;
@@ -176,8 +196,18 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (BOOL)transferCall:(NSInteger)callId to:(NSString *)destination;
 - (BOOL)attendedTransferCall:(NSInteger)callId toCall:(NSInteger)otherCallId;
 - (void)conferenceAll;
-- (nullable SPCallInfo *)callInfo:(NSInteger)callId;
-- (NSArray<SPCallInfo *> *)activeCalls;
+
+// Video
+/// Starts / stops the local camera preview; the view arrives via -sipEngine:previewView:.
+- (void)requestPreview:(BOOL)on;
+- (void)stopPreview;
+/// Starts/stops sending the camera; adds a video stream (re-INVITE) to an audio-only call.
+- (BOOL)setVideoTransmit:(BOOL)on callId:(NSInteger)callId;
+/// Front ↔ back camera (iOS) / next camera (macOS).
+- (void)switchCameraForCall:(NSInteger)callId;
+/// iOS device orientation, as pjmedia_orient (see PJSIP ipjsua sample).
+- (void)setCaptureOrientation:(NSInteger)pjOrient;
+@property (nonatomic, readonly) NSInteger videoDeviceCount;
 
 // Audio
 @property (nonatomic) BOOL microphoneMuted;
@@ -201,7 +231,7 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic, readonly) NSInteger localSIPPort;
 
 // Codecs
-- (NSArray<SPCodecInfo *> *)availableAudioCodecs;
+- (void)availableAudioCodecs:(void (^)(NSArray<SPCodecInfo *> *codecs))completion;
 - (void)applyAudioCodecOrder:(NSArray<NSString *> *)codecs;
 
 @end

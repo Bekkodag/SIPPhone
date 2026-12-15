@@ -13,8 +13,8 @@ final class DesktopCallIntegration: CallIntegration {
     private var ringing: Set<UUID> = []
     private var attentionRequest: Int?
 
-    func requestStartCall(uuid: UUID, number: String, displayName: String) {
-        phone?.performStartCall(uuid: uuid, number: number, displayName: displayName)
+    func requestStartCall(uuid: UUID, number: String, displayName: String, video: Bool) {
+        phone?.performStartCall(uuid: uuid, number: number, displayName: displayName, video: video)
     }
     func requestAnswer(uuid: UUID) { stopRinging(uuid); phone?.performAnswer(uuid: uuid) }
     func requestEnd(uuid: UUID) { stopRinging(uuid); phone?.performEnd(uuid: uuid) }
@@ -22,7 +22,9 @@ final class DesktopCallIntegration: CallIntegration {
     func requestMute(uuid: UUID, muted: Bool) { phone?.performMute(uuid: uuid, muted: muted) }
     func requestDTMF(uuid: UUID, digits: String) { phone?.performDTMF(uuid: uuid, digits: digits) }
 
-    func reportIncoming(uuid: UUID, number: String, displayName: String, completion: @escaping (Error?) -> Void) {
+    func reportVideo(uuid: UUID, hasVideo: Bool) {}
+
+    func reportIncoming(uuid: UUID, number: String, displayName: String, video: Bool, completion: @escaping (Error?) -> Void) {
         ringing.insert(uuid)
         // Call waiting: a short beep instead of the full ringtone when already in a call.
         if (phone?.calls.filter { $0.isConnected }.isEmpty ?? true) { Ringer.shared.start() } else { NSSound.beep() }

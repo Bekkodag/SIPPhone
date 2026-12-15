@@ -28,7 +28,7 @@ final class CallKitIntegration: NSObject, CallIntegration {
 
     override init() {
         let cfg = CXProviderConfiguration()
-        cfg.supportsVideo = false
+        cfg.supportsVideo = true
         cfg.maximumCallGroups = 2
         cfg.maximumCallsPerCallGroup = 1
         cfg.supportedHandleTypes = [.phoneNumber, .generic]
@@ -44,11 +44,11 @@ final class CallKitIntegration: NSObject, CallIntegration {
         return CXHandle(type: digits.count == number.count && !digits.isEmpty ? .phoneNumber : .generic, value: number)
     }
 
-    private func update(number: String, displayName: String) -> CXCallUpdate {
+    private func update(number: String, displayName: String, video: Bool = false) -> CXCallUpdate {
         let u = CXCallUpdate()
         u.remoteHandle = handle(number)
         u.localizedCallerName = displayName.isEmpty ? number : displayName
-        u.hasVideo = false
+        u.hasVideo = video
         u.supportsHolding = true
         u.supportsDTMF = true
         u.supportsGrouping = false
@@ -75,19 +75,19 @@ final class CallKitIntegration: NSObject, CallIntegration {
 
     // MARK: Requests (user intents)
 
-    func requestStartCall(uuid: UUID, number: String, displayName: String) {
+    func requestStartCall(uuid: UUID, number: String, displayName: String, video: Bool) {
         if bypassCallKit {
             fallback.insert(uuid)
             configureAudioSession()
             try? AVAudioSession.sharedInstance().setActive(true)
-            if phone?.performStartCall(uuid: uuid, number: number, displayName: displayName) == true {
-                phone?.engine.activateAudio()
+            phone?.performStartCall(uuid: uuid, number: number, displayName: displayName, video: video) { [weak self] ok in
+                if ok { self?.phone?.engine.activateAudio() }
             }
             return
         }
         let a = CXStartCallAction(call: uuid, handle: handle(number))
         a.contactIdentifier = displayName.isEmpty ? nil : displayName
-        a.isVideo = false
+        a.isVideo = video
         request(a)
     }
     func requestAnswer(uuid: UUID) {
@@ -120,7 +120,12 @@ final class CallKitIntegration: NSObject, CallIntegration {
 
     // MARK: Reports
 
-    func reportIncoming(uuid: UUID, number: String, displayName: String, completion: @escaping (Error?) -> Void) {
+    func reportVideo(uuid: UUID, hasVideo: Bool) {
+        guard !fallback.contains(uuid), let c = phone?.calls.first(where: { $0.uuid == uuid }) else { return }
+        provider.reportCall(with: uuid, updated: update(number: c.number, displayName: c.displayName, video: hasVideo))
+    }
+
+    func reportIncoming(uuid: UUID, number: String, displayName: String, video: Bool, completion: @escaping (Error?) -> Void) {
         DiagLog.log("callkit", "reportNewIncomingCall \(number)")
         configureAudioSession()
         if bypassCallKit {
@@ -129,7 +134,7 @@ final class CallKitIntegration: NSObject, CallIntegration {
             completion(nil)
             return
         }
-        provider.reportNewIncomingCall(with: uuid, update: update(number: number, displayName: displayName)) { error in
+        provider.reportNewIncomingCall(with: uuid, update: update(number: number, displayName: displayName, video: video)) { error in
             Task { @MainActor in
                 // Blocked / Focus-filtered callers are rejected; any other CallKit failure
                 // (e.g. CallKit unavailable in the region) falls back to the in-app call screen.
@@ -197,12 +202,15 @@ extension CallKitIntegration: CXProviderDelegate {
         MainActor.assumeIsolated {
             configureAudioSession()
             let name = action.contactIdentifier ?? ""
-            if phone?.performStartCall(uuid: action.callUUID, number: action.handle.value, displayName: name) == true {
-                let u = update(number: action.handle.value, displayName: name)
-                provider.reportCall(with: action.callUUID, updated: u)
-                action.fulfill()
-            } else {
-                action.fail()
+            guard let phone else { action.fail(); return }
+            phone.performStartCall(uuid: action.callUUID, number: action.handle.value, displayName: name, video: action.isVideo) { [weak self] ok in
+                guard let self else { return }
+                if ok {
+                    provider.reportCall(with: action.callUUID, updated: self.update(number: action.handle.value, displayName: name, video: action.isVideo))
+                    action.fulfill()
+                } else {
+                    action.fail()
+                }
             }
         }
     }

@@ -158,6 +158,11 @@ struct AppSettings: Codable, Equatable {
     /// iOS without a paid developer account (no VoIP push): keep the app alive in the
     /// background so calls still ring on the lock screen. See iOS/BackgroundKeepAlive.swift.
     var backgroundKeepAlive = true
+    // Video (MicroSIP: disableVideo / videoBitrate)
+    var videoEnabled = true
+    /// Answer video calls with the camera on (otherwise video is received only).
+    var answerWithVideo = true
+    var videoBitrate = 768
     var lastCallNumber = ""
 }
 
@@ -239,6 +244,13 @@ struct ActiveCall: Identifiable, Equatable {
     var secure = false
     var codec = ""
     var answered = false
+    // Video
+    var wantsVideo = false             // outgoing video call / answered with video
+    var hasVideo = false               // video stream negotiated
+    var videoTransmitting = false      // our camera is being sent
+    var remoteOfferedVideo = false
+    var keepCameraOff = false          // answered "video without my camera"
+    var videoRevision = 0              // bumped when the renderer changes; views re-attach
 
     var displayName: String { name.isEmpty ? number : name }
     var isRinging: Bool { incoming && (state == .incoming || state == .early) && !answered }

@@ -44,6 +44,7 @@ struct ContactsView: View {
                     .onTapGesture { isNew = false; editing = c }
                     .contextMenu {
                         Button { phone.dial(c.number, name: c.displayName) } label: { Label("Qo'ng'iroq", systemImage: "phone") }
+                            if phone.settings.videoEnabled { Button { phone.dial(c.number, name: c.displayName, video: true) } label: { Label("Video qo'ng'iroq", systemImage: "video") } }
                         Button { var x = c; x.starred.toggle(); phone.saveContact(x) } label: {
                             Label(c.starred ? "Sevimlilardan olish" : "Sevimlilarga", systemImage: "star")
                         }

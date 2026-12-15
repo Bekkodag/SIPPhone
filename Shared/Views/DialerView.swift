@@ -132,12 +132,17 @@ struct DialerView: View {
     }
 
     private func actionRow(keySize: CGFloat) -> some View {
-        HStack(spacing: 22) {
+        HStack(spacing: phone.settings.videoEnabled ? 14 : 22) {
             RoundButton(systemImage: "message.fill", size: keySize * 0.8) {
                 if !phone.dialNumber.isEmpty { composing = phone.transformNumber(phone.dialNumber) }
             }
             .opacity(phone.settings.disableMessaging ? 0 : 1)
             .disabled(phone.settings.disableMessaging)
+            if phone.settings.videoEnabled {
+                RoundButton(systemImage: "video.fill", size: keySize * 0.8) { phone.dial(video: true) }
+                    .help("Video qo'ng'iroq")
+                    .accessibilityLabel("Video qo'ng'iroq")
+            }
             Button { phone.dial() } label: {
                 Image(systemName: "phone.fill").font(.system(size: keySize * 0.38))
                     .frame(width: keySize, height: keySize)

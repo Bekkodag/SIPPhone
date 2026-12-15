@@ -130,3 +130,12 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha:
 3. Serverni [PUSH_SERVER.md](PUSH_SERVER.md) bo'yicha sozlang.
 
 Shunda "Fonda doimiy ulanish"ni o'chirib qo'yish mumkin: batareya tejaladi va ilova yopiq bo'lsa ham qo'ng'iroq keladi.
+
+## Video qo'ng'iroq
+
+* **Terish** ekranida yashil tugmaning chap tomonidagi 🎥 tugma — video qo'ng'iroq. Qo'ng'iroqlar tarixi va kontaktlarda: bosib turing → **Video qo'ng'iroq**.
+* Kiruvchi video qo'ng'iroqda uchta tugma chiqadi: **Rad etish**, **Kamerasiz** (suhbatdoshni ko'rasiz, u sizni ko'rmaydi), **Video bilan**.
+* Suhbat paytida: **Kamera** — kamerangizni yoqish/o'chirish (oddiy qo'ng'iroqqa video qo'shish ham shu tugma), **Almashtirish** — old/orqa kamera.
+* Birinchi video qo'ng'iroqda iPhone kameraga ruxsat so'raydi — **Allow**.
+* Sozlamalar → Audio va kodeklar → **Video**: video qo'ng'iroqlarni o'chirish, avtomatik kamera bilan javob berish, video sifati (bitreyt).
+* Grandstream telefonda video kodek ro'yxatida **H.264** yoqilgan bo'lishi kerak (odatda sukut bo'yicha yoqilgan).

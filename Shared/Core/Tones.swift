@@ -120,3 +120,12 @@ enum LocalNotifier {
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
     }
 }
+
+/// Camera permission for video calls (Info.plist: NSCameraUsageDescription).
+enum CameraAccess {
+    static func request() {
+        if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { _ in }
+        }
+    }
+}

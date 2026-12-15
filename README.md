@@ -22,6 +22,7 @@ Batafsil tahlil va arxitektura: [docs/ANALYSIS.md](docs/ANALYSIS.md) · Loyiha h
 * SIP hisob: UDP / TCP / TLS, SRTP, STUN, ICE, proxy, auth ID, DNS SRV, keep-alive
 * To'g'ridan-to'g'ri IP qo'ng'iroq (`user@192.168.1.10`) — MicroSIP "local account"
 * Kodeklar: Opus, G.722, G.711 (PCMA/PCMU), GSM, Speex, iLBC — tartibini o'zgartirish
+* **Video qo'ng'iroq** (H.264 — Grandstream GXV, Yealink va boshqa video telefonlar bilan): to'liq ekran video, o'z kamerangiz (PiP), kamerani yoqish/o'chirish/almashtirish, "video bilan" yoki "kamerasiz" javob berish
 * Qo'ng'iroq: hold, mute, DTMF (RFC 2833 / SIP INFO), blind va attended transfer, konferensiya, yozib olish (WAV), ko'p liniya
 * DND / AA (avto javob) / FWD (yo'naltirish, kechikish bilan), call waiting, maks. qo'ng'iroqlar
 * Qo'ng'iroqlar tarixi (MicroSIP bilan bir xil SQLite sxema), kontaktlar, sevimlilar, presence/BLF

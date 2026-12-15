@@ -19,6 +19,8 @@ Oxirgi yangilanish: 2026-yil 15-dekabr, versiya 1.1.0.
 | PushKit (VoIP push) kodi | ✅ yozilgan, ⏳ sinalmagan | Pullik hisob kerak |
 | macOS: menyu bar, ringtone, bildirishnoma, `sip:`/`tel:` havolalar | ✅ build | Mac ilovasi ishga tushgan, UI ko'rib chiqilmagan |
 | Interfeys tillari: o'zbek, ingliz, rus, ispan | ✅ | Simulyatorda rus tilida ko'rilgan |
+| Video qo'ng'iroq (H.264, Grandstream GXV / Yealink bilan mos) | ✅ engine, ⏳ telefonda | Mac'da ikki jarayon: video ulandi, kamera o'chir/yoq, hold/unhold, tugatish — muammosiz. iPhone'da haqiqiy kamera bilan sinash kerak |
+| Engine'ni alohida navbatga (queue) ko'chirish | ✅ | Metal renderer + asosiy oqim o'rtasidagi deadlock topildi va bartaraf etildi |
 | Ochiq kod: https://github.com/Bekkodag/SIPPhone (GPL v2+) | ✅ | Maxfiy ma'lumotlar tozalangan |
 
 ## 2. Pullik Apple Developer hisob olgandan keyin qilinadigan ishlar
@@ -39,7 +41,7 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha ro'yxat:
 
 - **Bepul Apple ID:** ilova 7 kunda bir Xcode'dan qayta o'rnatiladi; ilova surib yopilsa yoki telefon qayta yonsa, ochilmaguncha qo'ng'iroq kelmaydi.
 - **Telefon VPN orqali ulanganda:** VPN qulflangan ekranda uzilsa, qo'ng'iroq kelmaydi (VPN ilovasida "Always-on / Connect On Demand").
-- **Video qo'ng'iroq:** PJSIP'da yoqilgan, lekin UI yo'q — faqat audio.
+- **Video:** faqat H.264 (VideoToolbox). VP8/VP9 yo'q — Grandstream / Yealink / Fanvil video telefonlari H.264'ni qo'llaydi. Ilova fonga o'tganda iOS kamerani to'xtatadi (suhbatdosh rasmi qotib qoladi), ilovaga qaytganda davom etadi. Kamerasiz Mac'da (Mac mini) kamera o'rniga sinov rasmi yuborilishi mumkin.
 - **DTMF qabul qilish** soxta (ovozsiz) muhitda sinalmagan; haqiqiy qo'ng'iroqda ishlashi kutiladi.
 - **SIP MESSAGE:** server (FreePBX) `message_context` / `accept_outofcall_message` sozlanmagan bo'lsa ishlamaydi; oflayn xabarlar saqlanmaydi.
 - **DTLS-SRTP** yo'q (PJSIP Apple TLS backend'i bilan); SDES-SRTP bor.
@@ -47,7 +49,7 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha ro'yxat:
 
 ## 4. Keyingi bosqich uchun g'oyalar (MicroSIP'da bor, portda hali yo'q)
 
-- Video qo'ng'iroq UI (kamera, oyna)
+- Video: ekranni aylantirish (landscape), VP8 kodeki, video yozib olish
 - Kontaktlar va tarixni CSV import/eksport (MicroSIP `ImportDlg` / `ExportDlg`)
 - Tez terish tugmalari (MicroSIP `Shortcuts`, BLF bilan)
 - USB garnitura tugmalari (MicroSIP `Hid.cpp`) — macOS uchun

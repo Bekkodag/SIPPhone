@@ -257,6 +257,11 @@ struct AudioSettingsView: View {
                     }
                 }
             }
+            Section("Video") {
+                Toggle("Video qo'ng'iroqlar", isOn: $s.videoEnabled)
+                Toggle("Video qo'ng'iroqqa kamera bilan javob berish", isOn: $s.answerWithVideo).disabled(!s.videoEnabled)
+                NumberField(title: "Video bitreyt (kbit/s)", value: $s.videoBitrate, range: 128...4000).disabled(!s.videoEnabled)
+            }
             Section("Ishlov berish") {
                 Toggle("Echo cancellation", isOn: $s.echoCanceller)
                 Toggle("VAD (sukunatni aniqlash)", isOn: $s.vad)
@@ -268,7 +273,7 @@ struct AudioSettingsView: View {
         .navigationTitle("Audio")
         .onAppear {
             if !loaded { s = phone.settings; loaded = true }
-            available = phone.engine.availableAudioCodecs().map { $0.codecId }
+            phone.engine.availableAudioCodecs { list in available = list.map { $0.codecId } }
         }
         .onDisappear { phone.saveSettings(s, restart: true) }
     }

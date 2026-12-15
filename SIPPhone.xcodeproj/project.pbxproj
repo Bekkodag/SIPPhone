@@ -59,6 +59,7 @@
 		907BDAEDCB441963637818D1 /* PushKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480A1570012B920A8D9E1D07 /* PushKitManager.swift */; };
 		913F7BDF34B425EE8A5785B1 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF798A9D84EF0D50A105EA9 /* BackgroundKeepAlive.swift */; };
 		9149F35B791FB8E6B787AA6F /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49607D7A2EC100AE360C2D1F /* CallKit.framework */; };
+		948512D00C5D1B7B17F4BFD5 /* VideoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */; };
 		9973A7DDE7BD92BE3993054D /* Database.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8425E78F77F36758A5176ED /* Database.swift */; };
 		9BDD3E36A89EDB6E3AA8AED7 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 108E5CB49AE77B4B953BE926 /* libc++.tbd */; };
 		A2167095CDF7433C51FFE5C4 /* DesktopCallIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD091C0DF84F627E5478D4E /* DesktopCallIntegration.swift */; };
@@ -75,6 +76,7 @@
 		BD51BC5EEA8831C408660F0E /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE30F6A6A8452CCBD2332E /* MessagesView.swift */; };
 		BD597C2DBEE8AD75AAB683F2 /* CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39F5887C515DB2694541E526 /* CoreAudio.framework */; };
 		C1E3A009C5F8F754E58CACA5 /* PhoneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE5514234A2BC6F04050E48 /* PhoneManager.swift */; };
+		C3B0DFD2D32435C067302C5B /* VideoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */; };
 		C504B26A9962D2A414055F3C /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C5853569490309AE4CB6065 /* Metal.framework */; };
 		C89EE8D36E9572C71D5CEB9A /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = AB0388275F23FD616FC2EEF6 /* libsqlite3.tbd */; };
 		D2216ECDE666B6EE7FFCCCBE /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2252A80592F3EDA4F4A3667D /* AppKit.framework */; };
@@ -126,6 +128,7 @@
 		747E0822B040BC2A586B2B7E /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
 		74FE30F6A6A8452CCBD2332E /* MessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesView.swift; sourceTree = "<group>"; };
 		761AD80CF306C2DD51B94E2E /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoViews.swift; sourceTree = "<group>"; };
 		7EAC6ABDEC480628C6665D93 /* AudioUnit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioUnit.framework; path = System/Library/Frameworks/AudioUnit.framework; sourceTree = SDKROOT; };
 		853E8077D2D2D2E8D21B0A65 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		8A6E9D618F60ED00E2FEC4E1 /* ContactsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsView.swift; sourceTree = "<group>"; };
@@ -263,6 +266,7 @@
 				0828F7D78F4238AD82D3CE1E /* RootView.swift */,
 				95B439A792F721E8AA8AFFF8 /* SettingsViews.swift */,
 				67549CB451CC8A762EB536A0 /* Theme.swift */,
+				7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -487,6 +491,7 @@
 				50B69A14B3EE7EBC4C45E23C /* SettingsViews.swift in Sources */,
 				AEF4C1F0783C73F821B5B50A /* Theme.swift in Sources */,
 				4A5AA5100EED5F3C1F88814F /* Tones.swift in Sources */,
+				948512D00C5D1B7B17F4BFD5 /* VideoViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -512,6 +517,7 @@
 				59F0D11FA935764EDC67C351 /* SettingsViews.swift in Sources */,
 				3E0A80CAB4DF9412360D57A8 /* Theme.swift in Sources */,
 				257DAFB30C59B8B36424CD61 /* Tones.swift in Sources */,
+				C3B0DFD2D32435C067302C5B /* VideoViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
