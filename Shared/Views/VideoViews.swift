@@ -13,7 +13,9 @@ struct CallVideoView: View {
     let revision: Int
 
     var body: some View {
-        VideoHost(revision: revision, view: preview ? phone.previewView : phone.remoteVideoViews[callId])
+        VideoHost(revision: revision, view: preview ? phone.previewView : phone.remoteVideoViews[callId],
+                  videoSize: preview ? phone.previewSize : (phone.remoteVideoSizes[callId] ?? .zero),
+                  fill: preview)
         .background(Color.black)
     }
 }
@@ -24,7 +26,7 @@ struct CameraTestView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            VideoHost(revision: 0, view: phone.previewView)
+            VideoHost(revision: 0, view: phone.previewView, videoSize: phone.previewSize, fill: false)
                 .background(Color.black)
                 .ignoresSafeArea(edges: .bottom)
             if phone.previewView == nil {
@@ -48,21 +50,45 @@ struct CameraTestView: View {
     }
 }
 
+/// Aspect-fit / aspect-fill rectangle of `video` inside `box`, centred.
+func aspectFrame(_ box: CGSize, _ video: CGSize, fill: Bool) -> CGRect {
+    guard video.width > 0, video.height > 0, box.width > 0, box.height > 0 else { return CGRect(origin: .zero, size: box) }
+    let scale = fill ? max(box.width / video.width, box.height / video.height)
+                     : min(box.width / video.width, box.height / video.height)
+    let w = video.width * scale, h = video.height * scale
+    return CGRect(x: (box.width - w) / 2, y: (box.height - h) / 2, width: w, height: h)
+}
+
 #if os(iOS)
 import UIKit
+
+/// Container that re-lays out the video view whenever its own size changes.
+final class LayoutView: UIView {
+    var layoutCallback: (() -> Void)?
+    override func layoutSubviews() { super.layoutSubviews(); layoutCallback?() }
+}
 
 private struct VideoHost: UIViewRepresentable {
     let revision: Int
     let view: AnyObject?
+    /// Frame size of the video; the view is laid out to keep this aspect ratio
+    /// (PJSIP's Metal view stretches its content to its own bounds).
+    var videoSize: CGSize = .zero
+    /// true = fill and crop (picture-in-picture), false = fit with black bars.
+    var fill = false
 
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView()
+    final class Coordinator { var layout: (() -> Void)? }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> LayoutView {
+        let v = LayoutView()
         v.backgroundColor = .black
         v.clipsToBounds = true
+        v.isUserInteractionEnabled = false   // taps go to SwiftUI (show / hide controls)
         return v
     }
 
-    func updateUIView(_ container: UIView, context: Context) {
+    func updateUIView(_ container: LayoutView, context: Context) {
         guard let view = view as? UIView else {
             container.subviews.forEach { $0.removeFromSuperview() }
             return
@@ -73,26 +99,45 @@ private struct VideoHost: UIViewRepresentable {
             container.addSubview(view)
         }
         view.isHidden = false
-        view.contentMode = .scaleAspectFit
-        view.frame = container.bounds
-        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.isUserInteractionEnabled = false
+        view.autoresizingMask = []
+        context.coordinator.layout = { [weak view, weak container] in
+            guard let view, let container else { return }
+            view.frame = aspectFrame(container.bounds.size, videoSize, fill: fill)
+        }
+        container.layoutCallback = context.coordinator.layout
+        context.coordinator.layout?()
     }
 }
 #else
 import AppKit
 
+final class LayoutView: NSView {
+    var layoutCallback: (() -> Void)?
+    override func layout() { super.layout(); layoutCallback?() }
+}
+
 private struct VideoHost: NSViewRepresentable {
     let revision: Int
     let view: AnyObject?
+    /// Frame size of the video; the view is laid out to keep this aspect ratio
+    /// (PJSIP's Metal view stretches its content to its own bounds).
+    var videoSize: CGSize = .zero
+    /// true = fill and crop (picture-in-picture), false = fit with black bars.
+    var fill = false
 
-    func makeNSView(context: Context) -> NSView {
-        let v = NSView()
+    final class Coordinator { var layout: (() -> Void)? }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> LayoutView {
+        let v = LayoutView()
         v.wantsLayer = true
         v.layer?.backgroundColor = NSColor.black.cgColor
+        v.layer?.masksToBounds = true
         return v
     }
 
-    func updateNSView(_ container: NSView, context: Context) {
+    func updateNSView(_ container: LayoutView, context: Context) {
         // On macOS PJSIP may hand back the NSWindow it created for the renderer.
         let native: NSView?
         if let w = view as? NSWindow { native = w.contentView?.subviews.first ?? w.contentView } else { native = view as? NSView }
@@ -107,8 +152,13 @@ private struct VideoHost: NSViewRepresentable {
             container.addSubview(view)
         }
         view.isHidden = false
-        view.frame = container.bounds
-        view.autoresizingMask = [.width, .height]
+        view.autoresizingMask = []
+        context.coordinator.layout = { [weak view, weak container] in
+            guard let view, let container else { return }
+            view.frame = aspectFrame(container.bounds.size, videoSize, fill: fill)
+        }
+        container.layoutCallback = context.coordinator.layout
+        context.coordinator.layout?()
     }
 }
 #endif

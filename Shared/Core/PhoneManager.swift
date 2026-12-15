@@ -67,6 +67,8 @@ final class PhoneManager: NSObject, ObservableObject {
     /// Native video views pushed by the engine (UIView / NSView / NSWindow).
     @Published private(set) var remoteVideoViews: [Int: AnyObject] = [:]
     @Published private(set) var previewView: AnyObject?
+    @Published private(set) var previewSize: CGSize = .zero
+    @Published private(set) var remoteVideoSizes: [Int: CGSize] = [:]
     private var previewRequested = false
     /// "Kamerani tekshirish" screen is open.
     private var cameraTestActive = false
@@ -877,6 +879,7 @@ extension PhoneManager: SPSipEngineDelegate {
             calls[idx].remoteOfferedVideo = calls[idx].remoteOfferedVideo || info.remoteOfferedVideo
             calls[idx].videoRevision += 1
             if let v = info.remoteVideoView as AnyObject? { remoteVideoViews[info.callId] = v } else { remoteVideoViews[info.callId] = nil }
+            remoteVideoSizes[info.callId] = info.remoteVideoSize
             updatePreview()
             if calls[idx].keepCameraOff && info.videoTransmitting {
                 engine.setVideoTransmit(false, callId: info.callId)
@@ -892,8 +895,8 @@ extension PhoneManager: SPSipEngineDelegate {
         }
     }
 
-    nonisolated func sipEngine(_ engine: SPSipEngine, previewView view: Any?) {
-        MainActor.assumeIsolated { previewView = view as AnyObject? }
+    nonisolated func sipEngine(_ engine: SPSipEngine, previewView view: Any?, size: CGSize) {
+        MainActor.assumeIsolated { previewView = view as AnyObject?; previewSize = size }
     }
 
     nonisolated func sipEngine(_ engine: SPSipEngine, mediaChanged info: SPCallInfo) {

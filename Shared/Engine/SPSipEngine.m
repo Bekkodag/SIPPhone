@@ -177,10 +177,11 @@ static SPMediaState sp_map_media(pjsua_call_media_status s) {
 }
 
 /// Native view of a PJSIP video window (MTKView; on macOS PJSIP may hand back its NSWindow).
-static id sp_window_view(pjsua_vid_win_id wid) {
+static id sp_window_view(pjsua_vid_win_id wid, CGSize *size) {
     if (wid == PJSUA_INVALID_ID) return nil;
     pjsua_vid_win_info wi;
     if (pjsua_vid_win_get_info(wid, &wi) != PJ_SUCCESS || !wi.hwnd.info.window) return nil;
+    if (size) *size = CGSizeMake(wi.size.w, wi.size.h);
     return (__bridge id)wi.hwnd.info.window;
 }
 
@@ -216,7 +217,9 @@ static SPCallInfo *sp_call_info(pjsua_call_id call_id) {
     info.remoteOfferedVideo = ci.rem_vid_cnt > 0;
     for (unsigned i = 0; i < ci.media_cnt; i++) {
         if (ci.media[i].type == PJMEDIA_TYPE_VIDEO && ci.media[i].stream.vid.win_in != PJSUA_INVALID_ID) {
-            info.remoteVideoView = sp_window_view(ci.media[i].stream.vid.win_in);
+            CGSize sz = CGSizeZero;
+            info.remoteVideoView = sp_window_view(ci.media[i].stream.vid.win_in, &sz);
+            info.remoteVideoSize = sz;
             break;
         }
     }
@@ -1071,9 +1074,10 @@ static void sp_log_writer(int level, const char *data, int len) {
         if (pjsua_vid_preview_start(dev, &pp) != PJ_SUCCESS) return;
         wid = pjsua_vid_preview_get_win(dev);
     }
-    id view = sp_window_view(wid);
+    CGSize sz = CGSizeZero;
+    id view = sp_window_view(wid, &sz);
     sp_notify(^(id<SPSipEngineDelegate> d) {
-        if ([d respondsToSelector:@selector(sipEngine:previewView:)]) [d sipEngine:gEngine previewView:view];
+        if ([d respondsToSelector:@selector(sipEngine:previewView:size:)]) [d sipEngine:gEngine previewView:view size:sz];
     });
 }
 
@@ -1084,7 +1088,7 @@ static void sp_log_writer(int level, const char *data, int len) {
         if (pjsua_vid_preview_get_win(d.intValue) != PJSUA_INVALID_ID) pjsua_vid_preview_stop(d.intValue);
     }
     sp_notify(^(id<SPSipEngineDelegate> d) {
-        if ([d respondsToSelector:@selector(sipEngine:previewView:)]) [d sipEngine:gEngine previewView:nil];
+        if ([d respondsToSelector:@selector(sipEngine:previewView:size:)]) [d sipEngine:gEngine previewView:nil size:CGSizeZero];
     });
 }
 

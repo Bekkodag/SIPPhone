@@ -12,6 +12,8 @@ struct CallView: View {
     @State private var showKeypad = false
     @State private var transferTarget: ActiveCall?
     @State private var dtmfEntered = ""
+    /// Video calls: tap the video to hide / show the controls.
+    @State private var videoControlsVisible = true
 
     var body: some View {
         ZStack {
@@ -31,41 +33,54 @@ struct CallView: View {
                 if showVideo {
                     CallVideoView(callId: call.id, preview: false, revision: call.videoRevision)
                         .ignoresSafeArea()
-                    LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
+                        .contentShape(Rectangle())
+                        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { videoControlsVisible.toggle() } }
+                    if videoControlsVisible {
+                        LinearGradient(colors: [.black.opacity(0.5), .clear, .clear, .clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                    }
                 }
                 if showVideo && call.videoTransmitting {
                     CallVideoView(callId: call.id, preview: true, revision: call.videoRevision)
                         .frame(width: 112, height: 150)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.35), lineWidth: 1))
-                        .padding(.top, 60).padding(.trailing, 16)
+                        .padding(.top, videoControlsVisible ? 60 : 16).padding(.trailing, 16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 }
+                if showVideo && !videoControlsVisible {
+                    EmptyView()
+                } else {
                 VStack(spacing: 0) {
                     topBar
                     if phone.calls.count > 1 { linesBar }
                     if showVideo {
                         compactHeader(call).padding(.top, 4)
                         Spacer()
+                        videoControls(call)
+                        Spacer(minLength: 8)
                     } else {
                         Spacer(minLength: 12)
                         header(call)
                         Spacer(minLength: 12)
                     }
-                    if call.isRinging {
+                    if showVideo {
+                        EmptyView()
+                    } else if call.isRinging {
                         incomingControls(call)
                     } else if showKeypad {
                         keypad(call)
                     } else {
                         controls(call)
                     }
-                    Spacer(minLength: 20)
+                    if !showVideo { Spacer(minLength: 20) }
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, showVideo ? 8 : 24)
                 .foregroundStyle(.white)
                 .frame(maxWidth: 520)
+                .transition(.opacity)
+                }
             }
         }
         .sheet(item: $transferTarget) { call in
@@ -178,6 +193,44 @@ struct CallView: View {
                 }
             }
         }
+    }
+
+    /// One compact row over the video (FaceTime-like); the rest sits in the "…" menu.
+    private func videoControls(_ call: ActiveCall) -> some View {
+        let s: CGFloat = 52
+        return HStack(spacing: 14) {
+            RoundButton(systemImage: phone.micMutedGlobal ? "mic.slash.fill" : "mic.fill", tint: .black.opacity(0.35), foreground: .white,
+                        size: s, active: phone.micMutedGlobal) { phone.toggleMute() }
+            #if os(iOS)
+            RoundButton(systemImage: "speaker.wave.3.fill", tint: .black.opacity(0.35), foreground: .white, size: s, active: phone.loudspeaker) {
+                phone.toggleLoudspeaker()
+            }
+            #endif
+            RoundButton(systemImage: call.videoTransmitting ? "video.fill" : "video.slash.fill", tint: .black.opacity(0.35), foreground: .white,
+                        size: s, active: !call.videoTransmitting) { phone.toggleCamera(call) }
+            RoundButton(systemImage: "arrow.triangle.2.circlepath.camera.fill", tint: .black.opacity(0.35), foreground: .white, size: s) {
+                phone.switchCamera(call)
+            }.disabled(!call.videoTransmitting)
+            Menu {
+                Button { phone.toggleHold(call) } label: { Label(call.onHold ? "Davom" : "Kutish", systemImage: "pause") }
+                Button { transferTarget = call } label: { Label("O'tkazish", systemImage: "arrowshape.turn.up.right") }
+                Button { showKeypad = true } label: { Label("Klaviatura", systemImage: "circle.grid.3x3") }
+                if phone.settings.recordingButton {
+                    Button { phone.toggleRecording(call) } label: { Label("Yozish", systemImage: "record.circle") }
+                }
+            } label: {
+                Image(systemName: "ellipsis").font(.system(size: s * 0.36, weight: .bold))
+                    .frame(width: s, height: s).background(Circle().fill(.black.opacity(0.35))).foregroundStyle(.white)
+            }
+            .menuStyle(.button).buttonStyle(.plain)
+            Button { phone.hangup(call) } label: {
+                Image(systemName: "phone.down.fill").font(.system(size: s * 0.4, weight: .semibold))
+                    .frame(width: s, height: s).background(Circle().fill(Theme.end)).foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.escape, modifiers: [])
+        }
+        .padding(.horizontal, 8)
     }
 
     private func controls(_ call: ActiveCall) -> some View {

@@ -15,6 +15,7 @@
  */
 
 #import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -131,6 +132,8 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic) BOOL remoteOfferedVideo;
 /// Native view showing the remote video (UIView / NSView, or NSWindow on macOS), if any.
 @property (nonatomic, strong, nullable) id remoteVideoView;
+/// Size of the remote video frames (0 if unknown), for aspect-correct layout.
+@property (nonatomic) CGSize remoteVideoSize;
 @end
 
 @interface SPCodecInfo : NSObject
@@ -150,7 +153,7 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 /// Video window created, resized or removed — re-fetch -videoViewForCall:.
 - (void)sipEngine:(SPSipEngine *)engine videoChanged:(SPCallInfo *)call;
 /// Local camera preview view (nil when stopped).
-- (void)sipEngine:(SPSipEngine *)engine previewView:(nullable id)view;
+- (void)sipEngine:(SPSipEngine *)engine previewView:(nullable id)view size:(CGSize)size;
 - (void)sipEngine:(SPSipEngine *)engine messageFrom:(NSString *)from name:(NSString *)name body:(NSString *)body contentType:(NSString *)contentType;
 - (void)sipEngine:(SPSipEngine *)engine messageStatusTo:(NSString *)to token:(NSString *)token code:(NSInteger)code reason:(NSString *)reason;
 - (void)sipEngine:(SPSipEngine *)engine mwiNew:(NSInteger)newMessages old:(NSInteger)oldMessages;
