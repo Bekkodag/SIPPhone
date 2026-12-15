@@ -1,64 +1,88 @@
 {
-  "sourceLanguage": "uz",
-  "strings": {
-    "NSMicrophoneUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qo'ng'iroq paytida ovozingizni suhbatdoshga uzatish uchun mikrofon kerak."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The microphone is needed to send your voice during calls."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Микрофон нужен, чтобы передавать ваш голос во время звонка."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El micrófono es necesario para transmitir tu voz durante las llamadas."
+  "sourceLanguage" : "uz",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "uz" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SIP-phone"
           }
         }
       }
     },
-    "NSCameraUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video qo'ng'iroqlar uchun kamera kerak."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "uz" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SIPPhone"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is needed for video calls."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The camera is needed for video calls."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara es necesaria para las videollamadas."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Камера нужна для видеозвонков."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера нужна для видеозвонков."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La cámara es necesaria para las videollamadas."
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video qo'ng'iroqlar uchun kamera kerak."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone is needed to send your voice during calls."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El micrófono es necesario para transmitir tu voz durante las llamadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон нужен, чтобы передавать ваш голос во время звонка."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qo'ng'iroq paytida ovozingizni suhbatdoshga uzatish uchun mikrofon kerak."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

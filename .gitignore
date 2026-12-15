@@ -11,3 +11,4 @@ Vendor/PJSIP.xcframework/
 server/**/*.p8
 server/**/.venv/
 Config/Local.xcconfig
+build.noindex/
