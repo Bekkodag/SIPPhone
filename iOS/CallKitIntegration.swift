@@ -5,7 +5,7 @@
 // buttons and proper audio session handling.
 
 import Foundation
-import CallKit
+@preconcurrency import CallKit
 import AVFoundation
 import UIKit
 

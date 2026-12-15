@@ -18,7 +18,7 @@
 
 import Foundation
 import PushKit
-import CallKit
+@preconcurrency import CallKit
 
 @MainActor
 final class PushKitManager: NSObject, PKPushRegistryDelegate {

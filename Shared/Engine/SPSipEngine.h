@@ -174,11 +174,11 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (BOOL)startWithConfig:(SPEngineConfig *)config error:(NSError **)error;
 - (void)stop;
 /// Hangs up, unregisters and destroys PJSUA on the engine queue (use at app exit).
-- (void)shutdown:(nullable dispatch_block_t)completion;
+- (void)shutdown:(void (NS_SWIFT_UI_ACTOR ^ _Nullable)(void))completion NS_SWIFT_DISABLE_ASYNC;
 
 // Accounts (MicroSIP: PJAccountAdd / PJAccountDelete). MicroSIP keeps many accounts
 // but registers one at a time; here every added account is registered at once.
-- (void)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key completion:(nullable void (^)(NSError * _Nullable error))completion;
+- (void)addOrUpdateAccount:(SPAccountConfig *)account key:(NSString *)key completion:(void (NS_SWIFT_UI_ACTOR ^ _Nullable)(NSError * _Nullable error))completion NS_SWIFT_DISABLE_ASYNC;
 - (void)removeAccountWithKey:(NSString *)key;
 - (void)removeAllAccounts;
 /// Account used for outgoing calls/messages when none is given.
@@ -188,9 +188,10 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (NSString *)sipURIForNumber:(NSString *)number accountKey:(nullable NSString *)key;
 
 // Calls
+/// Completion blocks in this API always run on the main queue (main actor in Swift).
 /// `completion` runs on the main queue with the PJSUA call id (or -1 and an error).
 - (void)makeCall:(NSString *)destination headers:(nullable NSDictionary<NSString *, NSString *> *)headers accountKey:(nullable NSString *)key
-           video:(BOOL)video completion:(void (^)(NSInteger callId, NSError * _Nullable error))completion;
+           video:(BOOL)video completion:(void (NS_SWIFT_UI_ACTOR ^)(NSInteger callId, NSError * _Nullable error))completion NS_SWIFT_DISABLE_ASYNC;
 - (BOOL)answerCall:(NSInteger)callId code:(NSInteger)code video:(BOOL)video;
 - (BOOL)hangupCall:(NSInteger)callId code:(NSInteger)code;
 /// Call forwarding (MicroSIP: forwarding/forwardingNumber) — answers with 302 and a Contact.
@@ -215,7 +216,7 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic, readonly) NSInteger videoDeviceCount;
 
 /// One line of RTP/RTCP statistics per media (packets, loss, jitter, RTT), for the diagnostic log.
-- (void)callStats:(NSInteger)callId completion:(void (^)(NSString *stats))completion;
+- (void)callStats:(NSInteger)callId completion:(void (NS_SWIFT_UI_ACTOR ^)(NSString *stats))completion NS_SWIFT_DISABLE_ASYNC;
 
 // Audio
 @property (nonatomic) BOOL microphoneMuted;
@@ -239,7 +240,7 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic, readonly) NSInteger localSIPPort;
 
 // Codecs
-- (void)availableAudioCodecs:(void (^)(NSArray<SPCodecInfo *> *codecs))completion;
+- (void)availableAudioCodecs:(void (NS_SWIFT_UI_ACTOR ^)(NSArray<SPCodecInfo *> *codecs))completion NS_SWIFT_DISABLE_ASYNC;
 - (void)applyAudioCodecOrder:(NSArray<NSString *> *)codecs;
 
 @end
