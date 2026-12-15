@@ -129,3 +129,17 @@ enum CameraAccess {
         }
     }
 }
+
+/// Earpiece ↔ loudspeaker (iOS). macOS has no earpiece, so it is a no-op there.
+enum AudioRoute {
+    static func setLoudspeaker(_ on: Bool) {
+        #if os(iOS)
+        let s = AVAudioSession.sharedInstance()
+        do {
+            try s.overrideOutputAudioPort(on ? .speaker : .none)
+        } catch {
+            DiagLog.log("audio", "speaker override failed: \(error.localizedDescription)")
+        }
+        #endif
+    }
+}

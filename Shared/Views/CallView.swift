@@ -182,8 +182,13 @@ struct CallView: View {
                     RoundButton(systemImage: "circle.grid.3x3.fill", title: "Klaviatura", tint: .white.opacity(0.15), foreground: .white) {
                         showKeypad = true
                     }.disabled(disabled)
+                    #if os(iOS)
+                    RoundButton(systemImage: "speaker.wave.3.fill", title: "Karnay",
+                                tint: .white.opacity(0.15), foreground: .white, active: phone.loudspeaker) { phone.toggleLoudspeaker() }
+                    #else
                     RoundButton(systemImage: phone.speakerMutedGlobal ? "speaker.slash.fill" : "speaker.wave.2.fill", title: "Dinamik",
                                 tint: .white.opacity(0.15), foreground: .white, active: phone.speakerMutedGlobal) { phone.toggleSpeakerMute() }
+                    #endif
                 }
                 GridRow {
                     RoundButton(systemImage: call.onHold ? "play.fill" : "pause.fill", title: call.onHold ? "Davom" : "Kutish",

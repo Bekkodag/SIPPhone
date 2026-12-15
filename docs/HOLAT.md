@@ -41,7 +41,7 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha ro'yxat:
 
 - **Bepul Apple ID:** ilova 7 kunda bir Xcode'dan qayta o'rnatiladi; ilova surib yopilsa yoki telefon qayta yonsa, ochilmaguncha qo'ng'iroq kelmaydi.
 - **Telefon VPN orqali ulanganda:** VPN qulflangan ekranda uzilsa, qo'ng'iroq kelmaydi (VPN ilovasida "Always-on / Connect On Demand").
-- **Video:** faqat H.264 (VideoToolbox). VP8/VP9 yo'q — Grandstream / Yealink / Fanvil video telefonlari H.264'ni qo'llaydi. Ilova fonga o'tganda iOS kamerani to'xtatadi (suhbatdosh rasmi qotib qoladi), ilovaga qaytganda davom etadi. Kamerasiz Mac'da (Mac mini) kamera o'rniga sinov rasmi yuborilishi mumkin.
+- **Video:** 1280×720 @30 kadr, 1,5 Mbit/s (Sozlamalarda o'zgartiriladi), H.264 level 3.1. Faqat H.264 (VideoToolbox). VP8/VP9 yo'q — Grandstream / Yealink / Fanvil video telefonlari H.264'ni qo'llaydi. Ilova fonga o'tganda iOS kamerani to'xtatadi (suhbatdosh rasmi qotib qoladi), ilovaga qaytganda davom etadi. Kamerasiz Mac'da (Mac mini) kamera o'rniga sinov rasmi yuborilishi mumkin.
 - **DTMF qabul qilish** soxta (ovozsiz) muhitda sinalmagan; haqiqiy qo'ng'iroqda ishlashi kutiladi.
 - **SIP MESSAGE:** server (FreePBX) `message_context` / `accept_outofcall_message` sozlanmagan bo'lsa ishlamaydi; oflayn xabarlar saqlanmaydi.
 - **DTLS-SRTP** yo'q (PJSIP Apple TLS backend'i bilan); SDES-SRTP bor.

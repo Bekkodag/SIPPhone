@@ -40,6 +40,9 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published var speakerLevel: Float = 1.0 { didSet { engine.speakerLevel = speakerLevel } }
     @Published private(set) var micMutedGlobal = false
     @Published private(set) var speakerMutedGlobal = false
+    /// iOS: audio goes to the loudspeaker instead of the earpiece.
+    @Published private(set) var loudspeaker = false
+    private var loudspeakerChosenByUser = false
     @Published var unreadMessages: Set<String> = []
 
     /// iOS VoIP push token (hex). Set by PushKitManager; triggers re-registration.
@@ -104,6 +107,7 @@ final class PhoneManager: NSObject, ObservableObject {
         cfg.manualAudioActivation = integration?.manualAudioActivation ?? false
         cfg.videoEnabled = settings.videoEnabled
         cfg.videoBitrateKbps = settings.videoBitrate
+        cfg.videoHeight = settings.videoHD ? 720 : 480
         DiagLog.log("engine", "start \(DiagLog.deviceSummary) sipLog=\(settings.enableLog)")
         do {
             try engine.start(with: cfg)
@@ -304,7 +308,7 @@ final class PhoneManager: NSObject, ObservableObject {
     private func engineRelevantChanged(_ a: AppSettings, _ b: AppSettings) -> Bool {
         a.rport != b.rport || a.sourcePort != b.sourcePort || a.rtpPortMin != b.rtpPortMin || a.rtpPortMax != b.rtpPortMax ||
         a.enableSTUN != b.enableSTUN || a.stun != b.stun || a.dnsSrv != b.dnsSrv || a.dnsSrvNs != b.dnsSrvNs ||
-        a.userAgent != b.userAgent || a.videoEnabled != b.videoEnabled || a.videoBitrate != b.videoBitrate || a.vad != b.vad || a.echoCanceller != b.echoCanceller || a.enableLog != b.enableLog
+        a.userAgent != b.userAgent || a.videoEnabled != b.videoEnabled || a.videoBitrate != b.videoBitrate || a.videoHD != b.videoHD || a.vad != b.vad || a.echoCanceller != b.echoCanceller || a.enableLog != b.enableLog
     }
 
     func refreshRegistration() {
@@ -504,6 +508,20 @@ final class PhoneManager: NSObject, ObservableObject {
             micMutedGlobal = m; engine.microphoneMuted = m
         }
     }
+    func toggleLoudspeaker() {
+        loudspeakerChosenByUser = true
+        setLoudspeaker(!loudspeaker)
+    }
+
+    func setLoudspeaker(_ on: Bool) {
+        loudspeaker = on
+        AudioRoute.setLoudspeaker(on)
+        DiagLog.log("audio", "loudspeaker \(on)")
+    }
+
+    /// Re-applies the route after CallKit (re)activates the audio session.
+    func reapplyAudioRoute() { if loudspeaker { AudioRoute.setLoudspeaker(true) } }
+
     func toggleSpeakerMute() { speakerMutedGlobal.toggle(); engine.speakerMuted = speakerMutedGlobal }
     func sendDTMF(_ digit: String) {
         guard let c = currentCall, c.isConnected else { return }
@@ -824,6 +842,7 @@ extension PhoneManager: SPSipEngineDelegate {
                 if self.selectedCallId == cid { self.selectedCallId = self.calls.last?.id }
                 self.remoteVideoViews[cid] = nil
                 if self.calls.isEmpty {
+                    self.loudspeaker = false; self.loudspeakerChosenByUser = false
                     self.micMutedGlobal = false; self.engine.microphoneMuted = false
                     self.previewRequested = false; self.engine.stopPreview()
                 }
@@ -846,6 +865,8 @@ extension PhoneManager: SPSipEngineDelegate {
                 engine.setVideoTransmit(false, callId: info.callId)
                 calls[idx].videoTransmitting = false
             }
+            // Video calls default to the loudspeaker, like FaceTime.
+            if info.hasVideo && !had && !loudspeakerChosenByUser && !loudspeaker { setLoudspeaker(true) }
             if had != info.hasVideo {
                 DiagLog.log("video", "call \(info.callId) video=\(info.hasVideo) tx=\(info.videoTransmitting)")
                 integration?.reportVideo(uuid: calls[idx].uuid, hasVideo: info.hasVideo)

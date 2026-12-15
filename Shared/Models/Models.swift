@@ -162,7 +162,8 @@ struct AppSettings: Codable, Equatable {
     var videoEnabled = true
     /// Answer video calls with the camera on (otherwise video is received only).
     var answerWithVideo = true
-    var videoBitrate = 768
+    var videoBitrate = 1536
+    var videoHD = true                 // 1280x720 (else 640x480)
     var lastCallNumber = ""
 }
 

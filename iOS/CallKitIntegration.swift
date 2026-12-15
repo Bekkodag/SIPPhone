@@ -60,6 +60,8 @@ final class CallKitIntegration: NSObject, CallIntegration {
     private func configureAudioSession() {
         BackgroundKeepAlive.shared.callStarted()
         let s = AVAudioSession.sharedInstance()
+        // .voiceChat keeps Apple's echo cancellation / AGC; the earpiece/loudspeaker
+        // choice is made with overrideOutputAudioPort (AudioRoute).
         try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP, .allowBluetoothA2DP])
         try? s.setPreferredSampleRate(16000)
         try? s.setPreferredIOBufferDuration(0.02)
@@ -256,7 +258,11 @@ extension CallKitIntegration: CXProviderDelegate {
     }
 
     nonisolated func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
-        MainActor.assumeIsolated { DiagLog.log("callkit", "audio activated"); phone?.engine.activateAudio() }
+        MainActor.assumeIsolated {
+            DiagLog.log("callkit", "audio activated")
+            phone?.engine.activateAudio()
+            phone?.reapplyAudioRoute()
+        }
     }
 
     nonisolated func provider(_ provider: CXProvider, didDeactivate audioSession: AVAudioSession) {

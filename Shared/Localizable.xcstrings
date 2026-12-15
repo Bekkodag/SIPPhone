@@ -990,6 +990,28 @@
         }
       }
     },
+    "HD video (1280×720)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HD video (1280×720)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vídeo HD (1280×720)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HD-видео (1280×720)"
+          }
+        }
+      }
+    },
     "Hamma qo'ng'iroqlar": {
       "localizations": {
         "en": {
@@ -1515,6 +1537,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без камеры"
+          }
+        }
+      }
+    },
+    "Karnay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altavoz"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Динамик"
           }
         }
       }

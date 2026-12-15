@@ -74,6 +74,8 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 @property (nonatomic) BOOL videoEnabled;
 /// Target video bitrate in kbit/s (0 = PJSIP default).
 @property (nonatomic) NSInteger videoBitrateKbps;
+/// Encoder height: 480 (VGA) or 720 (HD). Default 720.
+@property (nonatomic) NSInteger videoHeight;
 @end
 
 /// One SIP account. Mirrors MicroSIP's `struct Account` (global.h).

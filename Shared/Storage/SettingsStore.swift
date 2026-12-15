@@ -55,7 +55,9 @@ enum SettingsStore {
 
     static func loadSettings() -> AppSettings {
         guard let d = UserDefaults.standard.data(forKey: settingsKey) else { return AppSettings() }
-        return decodeLenient(AppSettings.self, from: d, defaults: AppSettings()) ?? AppSettings()
+        var s = decodeLenient(AppSettings.self, from: d, defaults: AppSettings()) ?? AppSettings()
+        if s.videoBitrate == 768 { s.videoBitrate = 1536 } // old default (1.1.0) was too low
+        return s
     }
 
     static func saveSettings(_ s: AppSettings) {

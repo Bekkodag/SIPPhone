@@ -260,7 +260,8 @@ struct AudioSettingsView: View {
             Section("Video") {
                 Toggle("Video qo'ng'iroqlar", isOn: $s.videoEnabled)
                 Toggle("Video qo'ng'iroqqa kamera bilan javob berish", isOn: $s.answerWithVideo).disabled(!s.videoEnabled)
-                NumberField(title: "Video bitreyt (kbit/s)", value: $s.videoBitrate, range: 128...4000).disabled(!s.videoEnabled)
+                Toggle("HD video (1280×720)", isOn: $s.videoHD).disabled(!s.videoEnabled)
+                NumberField(title: "Video bitreyt (kbit/s)", value: $s.videoBitrate, range: 128...6000).disabled(!s.videoEnabled)
             }
             Section("Ishlov berish") {
                 Toggle("Echo cancellation", isOn: $s.echoCanceller)

@@ -135,7 +135,7 @@ Shunda "Fonda doimiy ulanish"ni o'chirib qo'yish mumkin: batareya tejaladi va il
 
 * **Terish** ekranida yashil tugmaning chap tomonidagi 🎥 tugma — video qo'ng'iroq. Qo'ng'iroqlar tarixi va kontaktlarda: bosib turing → **Video qo'ng'iroq**.
 * Kiruvchi video qo'ng'iroqda uchta tugma chiqadi: **Rad etish**, **Kamerasiz** (suhbatdoshni ko'rasiz, u sizni ko'rmaydi), **Video bilan**.
-* Suhbat paytida: **Kamera** — kamerangizni yoqish/o'chirish (oddiy qo'ng'iroqqa video qo'shish ham shu tugma), **Almashtirish** — old/orqa kamera.
+* Suhbat paytida: **Karnay** — ovozni karnayga o'tkazish (video qo'ng'iroqda avtomatik yoqiladi), **Kamera** — kamerangizni yoqish/o'chirish (oddiy qo'ng'iroqqa video qo'shish ham shu tugma), **Almashtirish** — old/orqa kamera.
 * Birinchi video qo'ng'iroqda iPhone kameraga ruxsat so'raydi — **Allow**.
-* Sozlamalar → Audio va kodeklar → **Video**: video qo'ng'iroqlarni o'chirish, avtomatik kamera bilan javob berish, video sifati (bitreyt).
+* Sozlamalar → Audio va kodeklar → **Video**: video qo'ng'iroqlarni o'chirish, avtomatik kamera bilan javob berish, HD (1280×720) va video sifati (bitreyt, sukut bo'yicha 1536 kbit/s). Internet sekin bo'lsa, bitreytni 768 ga tushiring.
 * Grandstream telefonda video kodek ro'yxatida **H.264** yoqilgan bo'lishi kerak (odatda sukut bo'yicha yoqilgan).

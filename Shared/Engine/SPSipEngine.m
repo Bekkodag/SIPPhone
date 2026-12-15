@@ -81,7 +81,8 @@ static void sp_parse_uri(NSString *uri, NSString **name, NSString **number) {
 - (instancetype)init {
     if ((self = [super init])) {
         _videoEnabled = YES;
-        _videoBitrateKbps = 768;
+        _videoBitrateKbps = 1536;
+        _videoHeight = 720;
         _userAgent = @"SIPPhone/1.0";
         _stunServers = @[];
         _nameservers = @[];
@@ -1030,13 +1031,20 @@ static void sp_log_writer(int level, const char *data, int len) {
         if (!h264 || !self.config.videoEnabled) continue;
         pjmedia_vid_codec_param p;
         if (pjsua_vid_codec_get_param(&ci[i].codec_id, &p) != PJ_SUCCESS) continue;
-        p.enc_fmt.det.vid.size.w = 640;
-        p.enc_fmt.det.vid.size.h = 480;
-        p.enc_fmt.det.vid.fps.num = 25;
+        BOOL hd = self.config.videoHeight >= 720;
+        p.enc_fmt.det.vid.size.w = hd ? 1280 : 640;
+        p.enc_fmt.det.vid.size.h = hd ? 720 : 480;
+        p.enc_fmt.det.vid.fps.num = 30;
         p.enc_fmt.det.vid.fps.denum = 1;
-        if (self.config.videoBitrateKbps > 0) {
-            p.enc_fmt.det.vid.avg_bps = (pj_uint32_t)(self.config.videoBitrateKbps * 1000);
-            p.enc_fmt.det.vid.max_bps = (pj_uint32_t)(self.config.videoBitrateKbps * 1500);
+        p.dec_fmt.det.vid.size = p.enc_fmt.det.vid.size;
+        NSInteger kbps = self.config.videoBitrateKbps > 0 ? self.config.videoBitrateKbps : (hd ? 1536 : 768);
+        p.enc_fmt.det.vid.avg_bps = (pj_uint32_t)(kbps * 1000);
+        p.enc_fmt.det.vid.max_bps = (pj_uint32_t)(kbps * 1600);
+        // Advertise H.264 level 3.1 (42e01f, up to 1280x720@30) instead of PJSIP's
+        // level 3.0 (42e01e): the remote phone sizes the video it sends us from this.
+        for (unsigned j = 0; j < p.dec_fmtp.cnt; j++) {
+            if (pj_stricmp2(&p.dec_fmtp.param[j].name, "profile-level-id") == 0)
+                p.dec_fmtp.param[j].val = pj_str((char *)(hd ? "42e01f" : "42e01e"));
         }
         pjsua_vid_codec_set_param(&ci[i].codec_id, &p);
     }
