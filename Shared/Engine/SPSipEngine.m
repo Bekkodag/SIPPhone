@@ -599,11 +599,18 @@ static void sp_log_writer(int level, const char *data, int len) {
     cfg->ka_interval = (unsigned)a.keepAlive;
 
     // Proxies
+    // With no explicit proxy, route every request (INVITE, MESSAGE, SUBSCRIBE…) through the
+    // registrar itself, so a non-standard port (e.g. FreePBX chan_pjsip on 5160) is used
+    // for calls too, not only for REGISTER.
+    NSString *proxyList = a.proxy.length ? a.proxy : a.server;
     unsigned pcount = 0;
-    for (NSString *p in [a.proxy componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@",;"]]) {
+    for (NSString *p in [proxyList componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@",; "]]) {
         NSString *t = [p stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
         if (!t.length || pcount >= PJ_ARRAY_SIZE(cfg->proxy)) continue;
         NSString *uri = [t hasPrefix:@"sip:"] ? t : [@"sip:" stringByAppendingString:t];
+        // MicroSIP appends the account port to proxies that have none.
+        NSString *hostPart = [uri substringFromIndex:4];
+        if (a.port > 0 && [hostPart rangeOfString:@":"].location == NSNotFound) uri = [uri stringByAppendingFormat:@":%ld", (long)a.port];
         uri = [uri stringByAppendingFormat:@"%@;lr", transportSuffix];
         cfg->proxy[pcount++] = [self keep:uri];
     }
