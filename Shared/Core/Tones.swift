@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // Synthesised tones, so the app ships no third-party audio assets:
 //   * DTMF feedback when pressing keypad buttons in a call (MicroSIP: localDTMF)

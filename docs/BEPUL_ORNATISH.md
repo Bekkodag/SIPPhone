@@ -1,4 +1,4 @@
-# SIPPhone'ni o'z telefoningizga BEPUL o'rnatish
+# SIP-phone'ni o'z telefoningizga BEPUL o'rnatish
 
 Bu qo'llanma dasturchi bo'lmagan odam uchun yozilgan. Apple'ga 99$ to'lash **shart emas**. Kerak bo'ladigan narsalar:
 
@@ -20,9 +20,9 @@ Bu qo'llanma dasturchi bo'lmagan odam uchun yozilgan. Apple'ga 99$ to'lash **sha
 | Batareya | biroz ko'proq sarflanadi | normal |
 | Mac'dagi ilova | ✅ cheklovsiz | ✅ |
 
-**Nega shunday?** Telefon qulflanganda iOS ilovalarni "uxlatadi". Pullik hisobda server Apple orqali telefonni "uyg'otadi" (VoIP push). Bepul hisobda Apple push'ga ruxsat bermaydi. Shuning uchun SIPPhone'da maxsus **"Fonda doimiy ulanish"** rejimi qildim: ilova orqa fonda eshitilmaydigan "jim ovoz" ijro etib turadi. Shunda iOS uni uxlatmaydi, SIP serverga ulanish uzilmaydi. Qo'ng'iroq kelganda telefon odatdagi qo'ng'iroq kabi to'liq ekranda jiringlaydi, qulflangan ekranda ham. Bu rejim sukut bo'yicha yoqilgan.
+**Nega shunday?** Telefon qulflanganda iOS ilovalarni "uxlatadi". Pullik hisobda server Apple orqali telefonni "uyg'otadi" (VoIP push). Bepul hisobda Apple push'ga ruxsat bermaydi. Shuning uchun SIP-phone'da maxsus **"Fonda doimiy ulanish"** rejimi qildim: ilova orqa fonda eshitilmaydigan "jim ovoz" ijro etib turadi. Shunda iOS uni uxlatmaydi, SIP serverga ulanish uzilmaydi. Qo'ng'iroq kelganda telefon odatdagi qo'ng'iroq kabi to'liq ekranda jiringlaydi, qulflangan ekranda ham. Bu rejim sukut bo'yicha yoqilgan.
 
-**Muhim qoida:** ilovani ochib, keyin shunchaki ekrandan chiqib keting (Home). Uni ilovalar ro'yxatida **yuqoriga surib yopmang**, aks holda qo'ng'iroqlar kelmaydi. Telefon qayta yoqilgandan keyin ham SIPPhone'ni bir marta oching.
+**Muhim qoida:** ilovani ochib, keyin shunchaki ekrandan chiqib keting (Home). Uni ilovalar ro'yxatida **yuqoriga surib yopmang**, aks holda qo'ng'iroqlar kelmaydi. Telefon qayta yoqilgandan keyin ham SIP-phone'ni bir marta oching.
 
 ---
 
@@ -43,7 +43,7 @@ Bu qo'llanma dasturchi bo'lmagan odam uchun yozilgan. Apple'ga 99$ to'lash **sha
 ## 3-qadam. Loyihani ochish va imzolash
 
 1. Finder'da `microsip-porting/SIPPhone/SIPPhone.xcodeproj` faylini ikki marta bosing.
-2. Chap tomondagi ro'yxatda eng yuqoridagi ko'k **SIPPhone** belgisini bosing.
+2. Chap tomondagi ro'yxatda eng yuqoridagi ko'k **SIP-phone** belgisini bosing.
 3. O'rtada **TARGETS** ro'yxatidan **SIPPhone-iOS** ni tanlang → yuqoridagi **Signing & Capabilities** yorlig'i.
 4. **Automatically manage signing** belgilangan bo'lsin.
 5. **Team** ro'yxatidan **"Ismingiz (Personal Team)"** ni tanlang.

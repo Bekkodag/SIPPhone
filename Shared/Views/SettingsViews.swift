@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP: AccountDlg.cpp (account), SettingsDlg.cpp (settings),
 // FeatureCodesDlg.cpp (feature codes), AAOptionsDlg.cpp (auto answer).
@@ -340,20 +340,33 @@ struct FeatureCodesView: View {
 }
 
 struct AboutView: View {
+    static let authorURL = URL(string: "https://github.com/Bekkodag")!
+    static let repoURL = URL(string: "https://github.com/Bekkodag/SIPPhone")!
+    static let issuesURL = URL(string: "https://github.com/Bekkodag/SIPPhone/issues")!
+
     var body: some View {
         Form {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("SIPPhone").font(.title2.bold())
-                    Text("Versiya \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · PJSIP 2.18")
-                        .foregroundStyle(.secondary)
-                    Text("MicroSIP 3.23.5 (www.microsip.org) asosida macOS va iOS uchun qayta yozilgan SIP softfon.")
-                }.padding(.vertical, 6)
+                HStack(spacing: 14) {
+                    Image(systemName: "phone.circle.fill").font(.system(size: 48)).foregroundStyle(Theme.accent)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: "SIP-phone").font(.title2.bold())
+                        Text("Versiya \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · PJSIP 2.18")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text("macOS va iOS uchun ochiq kodli SIP softfon.")
+            }
+            Section("Muallif") {
+                Text(verbatim: "Bek")
+                Link(destination: Self.authorURL) { Label("GitHub: @Bekkodag", systemImage: "person.crop.circle") }
+                Link(destination: Self.repoURL) { Label("Manba kodi", systemImage: "chevron.left.forwardslash.chevron.right") }
+                Link(destination: Self.issuesURL) { Label("Xato yoki taklif yuborish", systemImage: "exclamationmark.bubble") }
             }
             Section("Litsenziya") {
-                Text("Ushbu dastur GNU General Public License v2 (yoki undan keyingi) shartlari asosida tarqatiladi. Asl MicroSIP: © 2011-2026 MicroSIP. PJSIP: © Teluu Inc., GPL v2. Opus: BSD.")
+                Text("GNU General Public License v2 (yoki undan keyingi). MicroSIP g'oyalari asosida yozilgan; PJSIP (© Teluu Inc.) va Opus kutubxonalaridan foydalanadi.")
                     .font(.callout)
-                Link("Manba kodi va GPL matni", destination: URL(string: "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")!)
+                Link("GPL v2 matni", destination: URL(string: "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")!)
             }
         }
         .formStyle(.grouped)
@@ -377,7 +390,7 @@ struct DiagnosticsView: View {
                     ShareLink(item: f) { Label(f.lastPathComponent, systemImage: "square.and.arrow.up") }
                 }
             } footer: {
-                Text("Loglar oxirgi 7 kun saqlanadi. iPhone'da: Fayllar → Mening iPhone'imda → SIPPhone → Logs.")
+                Text("Loglar oxirgi 7 kun saqlanadi. iPhone'da: Fayllar → Mening iPhone'imda → SIP-phone → Logs.")
             }
             Section("Oxirgi yozuvlar") {
                 Text(text.isEmpty ? String(localized: "Log bo'sh") : text)

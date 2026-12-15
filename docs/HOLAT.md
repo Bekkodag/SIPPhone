@@ -58,5 +58,5 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha ro'yxat:
 
 Interfeys matnlari `Shared/Localizable.xcstrings` (String Catalog) da: asosiy til o'zbek, tarjimalar ingliz, rus, ispan. Ruxsat matnlari: `iOS/InfoPlist.xcstrings`, `macOS/InfoPlist.xcstrings`.
 
-* **Tilni almashtirish:** iPhone'da **Sozlamalar → SIPPhone → Til**; Mac'da **System Settings → General → Language & Region → Applications → SIPPhone**. Ro'yxatda bo'lmagan tilda telefon bo'lsa, ilova inglizcha ochiladi.
+* **Tilni almashtirish:** iPhone'da **Sozlamalar → SIP-phone → Til**; Mac'da **System Settings → General → Language & Region → Applications → SIP-phone**. Ro'yxatda bo'lmagan tilda telefon bo'lsa, ilova inglizcha ochiladi.
 * **Yangi til qo'shish:** Xcode'da `Localizable.xcstrings` ni oching → pastdagi **+** → tilni tanlang → tarjimalarni yozing; `project.yml` dagi `CFBundleLocalizations` ga til kodini qo'shing.

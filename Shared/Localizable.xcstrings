@@ -902,6 +902,72 @@
         }
       }
     },
+    "GNU General Public License v2 (yoki undan keyingi). MicroSIP g'oyalari asosida yozilgan; PJSIP (© Teluu Inc.) va Opus kutubxonalaridan foydalanadi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GNU General Public License v2 (or later). Inspired by MicroSIP; uses the PJSIP (© Teluu Inc.) and Opus libraries."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GNU General Public License v2 (o posterior). Inspirado en MicroSIP; usa las bibliotecas PJSIP (© Teluu Inc.) y Opus."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GNU General Public License v2 (или более поздняя). Создано по мотивам MicroSIP; использует библиотеки PJSIP (© Teluu Inc.) и Opus."
+          }
+        }
+      }
+    },
+    "GPL v2 matni": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPL v2 text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto de la GPL v2"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст GPL v2"
+          }
+        }
+      }
+    },
+    "GitHub: @Bekkodag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub: @Bekkodag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub: @Bekkodag"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub: @Bekkodag"
+          }
+        }
+      }
+    },
     "Hamma qo'ng'iroqlar": {
       "localizations": {
         "en": {
@@ -1849,24 +1915,24 @@
         }
       }
     },
-    "Loglar oxirgi 7 kun saqlanadi. iPhone'da: Fayllar → Mening iPhone'imda → SIPPhone → Logs.": {
+    "Loglar oxirgi 7 kun saqlanadi. iPhone'da: Fayllar → Mening iPhone'imda → SIP-phone → Logs.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logs are kept for 7 days. On iPhone: Files → On My iPhone → SIPPhone → Logs."
+            "value": "Logs are kept for 7 days. On iPhone: Files → On My iPhone → SIP-phone → Logs."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los registros se guardan 7 días. En el iPhone: Archivos → En mi iPhone → SIPPhone → Logs."
+            "value": "Los registros se guardan 7 días. En el iPhone: Archivos → En mi iPhone → SIP-phone → Logs."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Журналы хранятся 7 дней. На iPhone: Файлы → На iPhone → SIPPhone → Logs."
+            "value": "Журналы хранятся 7 дней. На iPhone: Файлы → На iPhone → SIP-phone → Logs."
           }
         }
       }
@@ -1893,24 +1959,24 @@
         }
       }
     },
-    "Manba kodi va GPL matni": {
+    "Manba kodi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source code and GPL text"
+            "value": "Source code"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código fuente y texto de la GPL"
+            "value": "Código fuente"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Исходный код и текст GPL"
+            "value": "Исходный код"
           }
         }
       }
@@ -1981,28 +2047,6 @@
         }
       }
     },
-    "MicroSIP 3.23.5 (www.microsip.org) asosida macOS va iOS uchun qayta yozilgan SIP softfon.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A SIP softphone for macOS and iOS, rewritten from MicroSIP 3.23.5 (www.microsip.org)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Softphone SIP para macOS e iOS, reescrito a partir de MicroSIP 3.23.5 (www.microsip.org)."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SIP-софтфон для macOS и iOS, переписанный на основе MicroSIP 3.23.5 (www.microsip.org)."
-          }
-        }
-      }
-    },
     "Mikrofonni o'chirish": {
       "localizations": {
         "en": {
@@ -2065,6 +2109,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Мобильный"
+          }
+        }
+      }
+    },
+    "Muallif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автор"
           }
         }
       }
@@ -3413,7 +3479,6 @@
         }
       }
     },
-    "SIPPhone": {},
     "STUN": {},
     "STUN serverlar (vergul bilan)": {
       "localizations": {
@@ -4013,28 +4078,6 @@
       }
     },
     "User-Agent": {},
-    "Ushbu dastur GNU General Public License v2 (yoki undan keyingi) shartlari asosida tarqatiladi. Asl MicroSIP: © 2011-2026 MicroSIP. PJSIP: © Teluu Inc., GPL v2. Opus: BSD.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This program is distributed under the GNU General Public License v2 (or later). Original MicroSIP: © 2011-2026 MicroSIP. PJSIP: © Teluu Inc., GPL v2. Opus: BSD."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este programa se distribuye bajo la GNU General Public License v2 (o posterior). MicroSIP original: © 2011-2026 MicroSIP. PJSIP: © Teluu Inc., GPL v2. Opus: BSD."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Программа распространяется на условиях GNU General Public License v2 (или более поздней). Оригинальный MicroSIP: © 2011-2026 MicroSIP. PJSIP: © Teluu Inc., GPL v2. Opus: BSD."
-          }
-        }
-      }
-    },
     "VAD (sukunatni aniqlash)": {
       "localizations": {
         "en": {
@@ -4257,6 +4300,28 @@
           "stringUnit": {
             "state": "new",
             "value": "Xato %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Xato yoki taklif yuborish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a bug or suggest a feature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informar de un error o sugerir una mejora"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщить об ошибке или предложить идею"
           }
         }
       }
@@ -4565,6 +4630,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "авто (5060)"
+          }
+        }
+      }
+    },
+    "macOS va iOS uchun ochiq kodli SIP softfon.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An open-source SIP softphone for macOS and iOS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softphone SIP de código abierto para macOS e iOS."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIP-софтфон с открытым исходным кодом для macOS и iOS."
           }
         }
       }

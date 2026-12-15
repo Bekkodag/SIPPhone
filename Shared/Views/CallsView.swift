@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP: Calls.cpp — call log with incoming / outgoing / missed icons, search,
 // call / message / add-to-contacts / delete actions.

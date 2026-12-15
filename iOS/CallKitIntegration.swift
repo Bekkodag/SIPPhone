@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // CallKit integration: gives SIP calls the native iOS call UI, including the
 // full-screen incoming-call UI on the lock screen, Recents, Bluetooth / CarPlay

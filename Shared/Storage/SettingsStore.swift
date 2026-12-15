@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP keeps settings in microsip.ini (settings.cpp). Here: UserDefaults (JSON)
 // for non-secret values, Keychain for the SIP password.

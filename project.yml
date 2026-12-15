@@ -58,7 +58,7 @@ targets:
     info:
       path: iOS/Info.plist
       properties:
-        CFBundleDisplayName: SIPPhone
+        CFBundleDisplayName: SIP-phone
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
@@ -116,7 +116,7 @@ targets:
     info:
       path: macOS/Info.plist
       properties:
-        CFBundleDisplayName: SIPPhone
+        CFBundleDisplayName: SIP-phone
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en

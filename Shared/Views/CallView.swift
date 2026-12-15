@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP: RinginDlg (incoming popup: Answer / Decline / Transfer) and the call
 // tabs of MessagesDlg (Hold / Transfer / Conference / Record / End, DTMF keypad).

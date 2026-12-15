@@ -27,7 +27,7 @@ MicroSIP — Windows uchun yozilgan SIP softfon. Manba kodi ~28 000 qator C++ (M
 
 ## 3. Funksiyalar xaritasi
 
-| MicroSIP | SIPPhone (macOS + iOS) |
+| MicroSIP | SIP-phone (macOS + iOS) |
 |---|---|
 | `PJCreateRaw` | `SPSipEngine -startWithConfig:` |
 | `PJAccountConfig` / `PJAccountAddRaw` | `SPSipEngine -setAccount:` (`buildAccountConfig`) |

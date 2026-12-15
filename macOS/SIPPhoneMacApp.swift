@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP lives in the Windows tray; on macOS the equivalent is a menu bar extra
 // (status + quick actions) next to the regular window.
@@ -45,7 +45,7 @@ struct SIPPhoneMacApp: App {
     @StateObject private var phone = PhoneManager.shared
 
     var body: some Scene {
-        WindowGroup("SIPPhone", id: "main") {
+        WindowGroup(Text(verbatim: "SIP-phone"), id: "main") {
             RootView()
                 .environmentObject(phone)
                 .frame(minWidth: 360, idealWidth: 400, minHeight: 640, idealHeight: 720)

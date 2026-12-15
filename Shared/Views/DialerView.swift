@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // MicroSIP: Dialer.cpp — number combo, 12-key pad, Call / Redial / Message buttons,
 // DND / AA / FWD / voicemail toggles and microphone / speaker level sliders.

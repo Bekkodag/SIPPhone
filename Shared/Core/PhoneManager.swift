@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // PhoneManager is the Swift heart of the app, the counterpart of MicroSIP's CmainDlg
 // minus the window code: it owns the SIP engine, applies the incoming-call rules from
@@ -83,7 +83,7 @@ final class PhoneManager: NSObject, ObservableObject {
     func restartEngine() {
         let cfg = SPEngineConfig()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        cfg.userAgent = settings.userAgent.isEmpty ? "SIPPhone/\(version)" : settings.userAgent
+        cfg.userAgent = settings.userAgent.isEmpty ? "SIP-phone/\(version)" : settings.userAgent
         cfg.stunServers = settings.enableSTUN ? settings.stun.split(whereSeparator: { ",; ".contains($0) }).map(String.init) : []
         cfg.nameservers = settings.dnsSrv ? settings.dnsSrvNs.split(whereSeparator: { ",; ".contains($0) }).map(String.init) : []
         cfg.audioCodecs = settings.audioCodecs

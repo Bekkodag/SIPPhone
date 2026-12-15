@@ -1,7 +1,7 @@
 /*
- * SIPPhone — a macOS/iOS SIP softphone ported from MicroSIP 3.23.5.
- * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org) — original design and logic
- * Copyright (C) 2026 SIPPhone contributors — Apple port
+ * SIP-phone — a macOS/iOS SIP softphone, © 2026 Bek (github.com/Bekkodag).
+ * Based on MicroSIP 3.23.5, Copyright (C) 2011-2026 MicroSIP — original design and logic
+ * Copyright (C) 2026 Bek (github.com/Bekkodag) — this program
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

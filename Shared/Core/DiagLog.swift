@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // Diagnostic log: one file per day in Documents/Logs (visible in the iOS Files app
 // under "On My iPhone → SIPPhone", and shareable from Settings → Diagnostika).

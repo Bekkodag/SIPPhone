@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // VoIP push (PushKit). This is what makes calls ring while the iPhone is locked or
 // the app is suspended / killed: the SIP server (or a push gateway in front of it)

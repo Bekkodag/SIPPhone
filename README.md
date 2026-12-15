@@ -1,8 +1,10 @@
-# SIPPhone — MicroSIP'ning macOS va iOS porti
+# SIP-phone
 
-> **English:** SIPPhone (UI in Uzbek, English, Russian and Spanish) is an open-source SIP softphone for **macOS and iOS**, a port of the Windows softphone [MicroSIP](https://www.microsip.org) 3.23.5. One SwiftUI interface is shared by both platforms; calls run on [PJSIP](https://www.pjsip.org) 2.18. On iOS it uses CallKit (lock-screen calls) and PushKit VoIP push, or, for free personal installs without push, a background keep-alive mode. Multiple SIP accounts, call history, contacts, SIP MESSAGE chat, hold / transfer / conference / recording. Licensed under GPL-2.0-or-later. Documentation is in Uzbek.
+macOS va iOS uchun ochiq kodli SIP softfon. Muallif: **Bek** ([@Bekkodag](https://github.com/Bekkodag)). [MicroSIP](https://www.microsip.org) dan ilhomlangan.
 
-MicroSIP 3.23.5 (Windows) asosida yozilgan SIP softfon. **Bitta SwiftUI interfeysi** ikkala platformada, ostida **PJSIP 2.18**. iOS'da CallKit + PushKit: telefon qulflangan bo'lsa ham qo'ng'iroq keladi.
+> **English:** SIP-phone by Bek ([@Bekkodag](https://github.com/Bekkodag)) is an open-source SIP softphone for **macOS and iOS** (UI in Uzbek, English, Russian and Spanish), inspired by the Windows softphone MicroSIP 3.23.5. One SwiftUI interface is shared by both platforms; calls run on [PJSIP](https://www.pjsip.org) 2.18. On iOS it uses CallKit (lock-screen calls) and PushKit VoIP push, or, for free personal installs without push, a background keep-alive mode. Multiple SIP accounts, call history, contacts, SIP MESSAGE chat, hold / transfer / conference / recording. Licensed under GPL-2.0-or-later. Documentation is in Uzbek.
+
+**Bitta SwiftUI interfeysi** ikkala platformada, ostida **PJSIP 2.18**. iOS'da CallKit + PushKit: telefon qulflangan bo'lsa ham qo'ng'iroq keladi.
 
 | | macOS 13+ | iOS 16+ |
 |---|---|---|
@@ -66,7 +68,11 @@ xcodegen generate && open SIPPhone.xcodeproj
 
 **Simulyator haqida:** iOS simulyatorida tizim qo'ng'iroq oynasi (CallKit UI) yo'q, shuning uchun simulyatorda ilova o'zining qo'ng'iroq ekranidan foydalanadi. Haqiqiy iPhone'da CallKit ishlaydi. VoIP push faqat haqiqiy qurilmada keladi.
 
-## Mualliflar va minnatdorchilik
+## Muallif
+
+**Bek** — [github.com/Bekkodag](https://github.com/Bekkodag). Xato yoki taklif: [Issues](https://github.com/Bekkodag/SIPPhone/issues).
+
+## Asoslangan loyihalar (GPL talabi bo'yicha qayd etiladi)
 
 * **MicroSIP** — © 2011-2026 MicroSIP, www.microsip.org (GPL v2+). Ilovaning tuzilishi, qo'ng'iroq qoidalari va sozlamalari MicroSIP 3.23.5 manba kodidan olingan; kod Swift / Objective-C'da qayta yozilgan. "MicroSIP" nomi va logotipi ishlatilmagan.
 * **PJSIP / pjproject** — © Teluu Inc., www.pjsip.org (GPL v2 yoki tijoriy litsenziya). `scripts/build-pjsip.sh` uni manbadan build qiladi; repoda PJSIP binarlari yo'q.

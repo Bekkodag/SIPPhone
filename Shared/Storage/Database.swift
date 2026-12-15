@@ -1,4 +1,4 @@
-// SIPPhone — Apple port of MicroSIP 3.23.5. GPL-2.0-or-later, see COPYING.
+// SIP-phone — © 2026 Bek (github.com/Bekkodag). Based on MicroSIP 3.23.5 (© MicroSIP). GPL-2.0-or-later, see COPYING.
 //
 // SQLite storage. The call_log table is identical to MicroSIP's (Data/Database.cpp),
 // including the 1000-row cap, so history exported from MicroSIP can be imported as is.
