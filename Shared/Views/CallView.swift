@@ -43,7 +43,7 @@ struct CallView: View {
                 }
                 if showVideo && call.videoTransmitting {
                     CallVideoView(callId: call.id, preview: true, revision: call.videoRevision)
-                        .frame(width: 112, height: 150)
+                        .frame(width: pipSize.width, height: pipSize.height)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.35), lineWidth: 1))
                         .padding(.top, videoControlsVisible ? 60 : 16).padding(.trailing, 16)
@@ -193,6 +193,14 @@ struct CallView: View {
                 }
             }
         }
+    }
+
+    /// Self-view box follows the camera's aspect ratio so the whole picture is visible.
+    private var pipSize: CGSize {
+        let v = phone.previewSize
+        guard v.width > 0, v.height > 0 else { return CGSize(width: 112, height: 150) }
+        return v.width > v.height ? CGSize(width: 160, height: 160 * v.height / v.width)
+                                  : CGSize(width: 112, height: min(200, 112 * v.height / v.width))
     }
 
     /// One compact row over the video (FaceTime-like); the rest sits in the "…" menu.
