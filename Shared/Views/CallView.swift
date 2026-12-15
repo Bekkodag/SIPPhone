@@ -20,6 +20,14 @@ struct CallView: View {
                 .ignoresSafeArea()
             if let call = phone.currentCall {
                 let showVideo = call.hasVideo && !call.isRinging && !showKeypad && call.state != .disconnected
+                // Outgoing video call still ringing: show ourselves full screen.
+                let showSelf = !call.incoming && call.wantsVideo && !call.hasVideo && !call.keepCameraOff && call.state != .disconnected && !showKeypad
+                if showSelf {
+                    CallVideoView(callId: call.id, preview: true, revision: call.videoRevision)
+                        .ignoresSafeArea()
+                        .opacity(0.9)
+                    Color.black.opacity(0.25).ignoresSafeArea().allowsHitTesting(false)
+                }
                 if showVideo {
                     CallVideoView(callId: call.id, preview: false, revision: call.videoRevision)
                         .ignoresSafeArea()

@@ -68,6 +68,8 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published private(set) var remoteVideoViews: [Int: AnyObject] = [:]
     @Published private(set) var previewView: AnyObject?
     private var previewRequested = false
+    /// "Kamerani tekshirish" screen is open.
+    private var cameraTestActive = false
 
     private override init() {
         accounts = SettingsStore.loadAccounts()
@@ -403,6 +405,7 @@ final class PhoneManager: NSObject, ObservableObject {
             call.wantsVideo = video
             self.calls.append(call)
             self.selectedCallId = cid
+            self.updatePreview()
             self.integration?.reportOutgoingConnecting(uuid: uuid)
             if self.settings.autoRecording { self.startRecording(cid) }
             // Events that arrived before the call id was known.
@@ -487,8 +490,7 @@ final class PhoneManager: NSObject, ObservableObject {
             calls[i].wantsVideo = calls[i].wantsVideo || on
             calls[i].videoRevision += 1
         }
-        let wantPreview = on && call.hasVideo
-        if wantPreview != previewRequested { previewRequested = wantPreview; engine.requestPreview(wantPreview) }
+        updatePreview()
     }
 
     func switchCamera(_ call: ActiveCall) {
@@ -508,6 +510,22 @@ final class PhoneManager: NSObject, ObservableObject {
             micMutedGlobal = m; engine.microphoneMuted = m
         }
     }
+    /// Local camera preview is wanted for the camera test screen, while an outgoing
+    /// video call rings, and while our camera is being sent.
+    func updatePreview() {
+        let want = cameraTestActive || calls.contains { c in
+            c.state != .disconnected && !c.keepCameraOff && c.wantsVideo && (c.videoTransmitting || !c.hasVideo)
+        }
+        if want != previewRequested {
+            previewRequested = want
+            engine.requestPreview(want)
+        }
+    }
+
+    func startCameraTest() { CameraAccess.request(); cameraTestActive = true; updatePreview() }
+    func stopCameraTest() { cameraTestActive = false; updatePreview() }
+    func switchCameraForTest() { engine.switchCamera(forCall: -1) }
+
     func toggleLoudspeaker() {
         loudspeakerChosenByUser = true
         setLoudspeaker(!loudspeaker)
@@ -844,7 +862,7 @@ extension PhoneManager: SPSipEngineDelegate {
                 if self.calls.isEmpty {
                     self.loudspeaker = false; self.loudspeakerChosenByUser = false
                     self.micMutedGlobal = false; self.engine.microphoneMuted = false
-                    self.previewRequested = false; self.engine.stopPreview()
+                    self.updatePreview()
                 }
             }
         }
@@ -859,8 +877,7 @@ extension PhoneManager: SPSipEngineDelegate {
             calls[idx].remoteOfferedVideo = calls[idx].remoteOfferedVideo || info.remoteOfferedVideo
             calls[idx].videoRevision += 1
             if let v = info.remoteVideoView as AnyObject? { remoteVideoViews[info.callId] = v } else { remoteVideoViews[info.callId] = nil }
-            let wantPreview = calls.contains { $0.hasVideo && $0.videoTransmitting && $0.state != .disconnected } || (info.hasVideo && info.videoTransmitting && !calls[idx].keepCameraOff)
-            if wantPreview != previewRequested { previewRequested = wantPreview; engine.requestPreview(wantPreview) }
+            updatePreview()
             if calls[idx].keepCameraOff && info.videoTransmitting {
                 engine.setVideoTransmit(false, callId: info.callId)
                 calls[idx].videoTransmitting = false
@@ -871,7 +888,7 @@ extension PhoneManager: SPSipEngineDelegate {
                 DiagLog.log("video", "call \(info.callId) video=\(info.hasVideo) tx=\(info.videoTransmitting)")
                 integration?.reportVideo(uuid: calls[idx].uuid, hasVideo: info.hasVideo)
             }
-            if !calls.contains(where: { $0.hasVideo && $0.state != .disconnected }) { previewRequested = false; engine.stopPreview() }
+            updatePreview()
         }
     }
 

@@ -18,6 +18,36 @@ struct CallVideoView: View {
     }
 }
 
+/// Settings → Video → "Kamerani tekshirish": see yourself before a call.
+struct CameraTestView: View {
+    @EnvironmentObject var phone: PhoneManager
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            VideoHost(revision: 0, view: phone.previewView)
+                .background(Color.black)
+                .ignoresSafeArea(edges: .bottom)
+            if phone.previewView == nil {
+                VStack(spacing: 10) {
+                    ProgressView().tint(.white)
+                    Text("Kamera yoqilmoqda…").foregroundStyle(.white.opacity(0.8))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            HStack(spacing: 30) {
+                RoundButton(systemImage: "arrow.triangle.2.circlepath.camera.fill", title: "Almashtirish",
+                            tint: .white.opacity(0.2), foreground: .white) { phone.switchCameraForTest() }
+            }
+            .padding(.bottom, 30)
+        }
+        .background(Color.black)
+        .navigationTitle("Kamerani tekshirish")
+        .inlineTitle()
+        .onAppear { phone.startCameraTest() }
+        .onDisappear { phone.stopCameraTest() }
+    }
+}
+
 #if os(iOS)
 import UIKit
 

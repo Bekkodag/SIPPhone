@@ -261,6 +261,8 @@ struct AudioSettingsView: View {
                 Toggle("Video qo'ng'iroqlar", isOn: $s.videoEnabled)
                 Toggle("Video qo'ng'iroqqa kamera bilan javob berish", isOn: $s.answerWithVideo).disabled(!s.videoEnabled)
                 Toggle("HD video (1280×720)", isOn: $s.videoHD).disabled(!s.videoEnabled)
+                NavigationLink { CameraTestView() } label: { Label("Kamerani tekshirish", systemImage: "person.crop.square.badge.camera") }
+                    .disabled(!s.videoEnabled)
                 NumberField(title: "Video bitreyt (kbit/s)", value: $s.videoBitrate, range: 128...6000).disabled(!s.videoEnabled)
             }
             Section("Ishlov berish") {
