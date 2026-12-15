@@ -689,6 +689,7 @@ static void sp_log_writer(int level, const char *data, int len) {
 
     if (a.disableSessionTimer) cfg->use_timer = PJSUA_SIP_TIMER_INACTIVE;
     if (a.publicAddr.length) cfg->rtp_cfg.public_addr = [self keep:a.publicAddr];
+    cfg->rtp_cfg.qos_type = PJ_QOS_TYPE_VOICE;
     if (self.config.rtpPortMin > 0) {
         cfg->rtp_cfg.port = (unsigned)self.config.rtpPortMin;
         if (self.config.rtpPortMax > self.config.rtpPortMin)
@@ -1355,6 +1356,28 @@ static void sp_log_writer(int level, const char *data, int len) {
 - (BOOL)setVideoTransmit:(BOOL)on callId:(NSInteger)callId { [self async:^{ [self x_setVideoTransmit:on callId:callId]; }]; return YES; }
 - (void)switchCameraForCall:(NSInteger)callId { [self async:^{ [self x_switchCameraForCall:callId]; }]; }
 - (void)setCaptureOrientation:(NSInteger)pjOrient { [self async:^{ [self x_setCaptureOrientation:pjOrient]; }]; }
+
+- (void)callStats:(NSInteger)callId completion:(void (^)(NSString *))completion {
+    [self async:^{
+        NSMutableArray *parts = [NSMutableArray array];
+        pjsua_call_info ci;
+        if (self.isRunning && pjsua_call_get_info((pjsua_call_id)callId, &ci) == PJ_SUCCESS) {
+            for (unsigned i = 0; i < ci.media_cnt; i++) {
+                if (ci.media[i].status == PJSUA_CALL_MEDIA_NONE) continue;
+                pjsua_stream_stat st;
+                if (pjsua_call_get_stream_stat((pjsua_call_id)callId, i, &st) != PJ_SUCCESS) continue;
+                const char *kind = ci.media[i].type == PJMEDIA_TYPE_VIDEO ? "vid" : "aud";
+                [parts addObject:[NSString stringWithFormat:
+                    @"%s tx(pkt=%u lossByRemote=%u jit=%ums) rx(pkt=%u loss=%u disc=%u jit=%ums) rtt=%ums",
+                    kind, st.rtcp.tx.pkt, st.rtcp.tx.loss, st.rtcp.tx.jitter.mean / 1000,
+                    st.rtcp.rx.pkt, st.rtcp.rx.loss, st.rtcp.rx.discard, st.rtcp.rx.jitter.mean / 1000,
+                    st.rtcp.rtt.mean / 1000]];
+            }
+        }
+        NSString *line = [parts componentsJoinedByString:@" | "];
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(line); });
+    }];
+}
 
 - (void)activateAudio { [self async:^{ [self x_activateAudio]; }]; }
 - (void)deactivateAudio { [self async:^{ [self x_deactivateAudio]; }]; }

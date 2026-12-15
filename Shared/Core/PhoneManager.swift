@@ -37,7 +37,7 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published var dialNumber = ""
     @Published var lastError: String?
     @Published var micLevel: Float = 1.0 { didSet { engine.microphoneLevel = micLevel } }
-    @Published var speakerLevel: Float = 1.0 { didSet { engine.speakerLevel = speakerLevel * (loudspeaker ? 2.0 : 1.0) } }
+    @Published var speakerLevel: Float = 1.0 { didSet { engine.speakerLevel = speakerLevel } }
     @Published private(set) var micMutedGlobal = false
     @Published private(set) var speakerMutedGlobal = false
     /// iOS: audio goes to the loudspeaker instead of the earpiece.
@@ -56,6 +56,7 @@ final class PhoneManager: NSObject, ObservableObject {
     private var answerOnArrival: Set<UUID> = []
     private var declinedBeforeArrival: Set<UUID> = []
     private var timers: [Int: [Timer]] = [:]
+    private var statsTimers: [Int: Timer] = [:]
     private var pathMonitor: NWPathMonitor?
     private var lastPath: String = ""
     private var networkWork: DispatchWorkItem?
@@ -550,8 +551,8 @@ final class PhoneManager: NSObject, ObservableObject {
     func setLoudspeaker(_ on: Bool) {
         loudspeaker = on
         AudioRoute.setLoudspeaker(on)
-        // The iPhone loudspeaker is quiet for narrowband calls: add +6 dB on top of the slider.
-        engine.speakerLevel = speakerLevel * (on ? 2.0 : 1.0)
+        // No extra software gain: clipping on the loudspeaker defeats the echo canceller,
+        // which then chops the outgoing voice. Loudness comes from the .videoChat mode.
         DiagLog.log("audio", "loudspeaker \(on)")
     }
 
@@ -851,6 +852,14 @@ extension PhoneManager: SPSipEngineDelegate {
         calls[idx] = c
 
         if info.state == .confirmed && !wasConnected {
+            let cid = c.id
+            let t = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, self.calls.contains(where: { $0.id == cid && $0.isConnected }) else { return }
+                    self.engine.callStats(cid) { line in if !line.isEmpty { DiagLog.log("stats", "call \(cid) \(line)") } }
+                }
+            }
+            statsTimers[cid] = t
             DiagLog.log("call", "CONNECTED id=\(c.id) codec=\(c.codec)")
             integration?.reportConnected(uuid: c.uuid, outgoing: !c.incoming)
             cancelTimers(c.id)
@@ -862,6 +871,7 @@ extension PhoneManager: SPSipEngineDelegate {
             }
         }
         if info.state == .disconnected {
+            statsTimers.removeValue(forKey: c.id)?.invalidate()
             DiagLog.log("call", "ENDED id=\(c.id) \(c.incoming ? "in" : "out") \(c.number) code=\(info.lastStatusCode) \(info.lastStatusText) connected=\(c.connectedAt != nil)")
             cancelTimers(c.id)
             record(call: c, info: info)

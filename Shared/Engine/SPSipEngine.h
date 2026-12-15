@@ -214,6 +214,9 @@ typedef NS_ENUM(NSInteger, SPDTMFMethod) {
 - (void)setCaptureOrientation:(NSInteger)pjOrient;
 @property (nonatomic, readonly) NSInteger videoDeviceCount;
 
+/// One line of RTP/RTCP statistics per media (packets, loss, jitter, RTT), for the diagnostic log.
+- (void)callStats:(NSInteger)callId completion:(void (^)(NSString *stats))completion;
+
 // Audio
 @property (nonatomic) BOOL microphoneMuted;
 @property (nonatomic) BOOL speakerMuted;
