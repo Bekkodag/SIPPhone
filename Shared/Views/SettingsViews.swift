@@ -96,6 +96,7 @@ struct AccountView: View {
     @State private var loaded = false
     @State private var showPassword = false
     @State private var makeDefault = false
+    @State private var amiResult = ""
 
     var body: some View {
         Form {
@@ -113,6 +114,28 @@ struct AccountView: View {
                 TextField("Ko'rinadigan ism", text: $a.displayName)
                 TextField("Ovozli pochta raqami", text: $a.voicemailNumber).phoneKeyboard()
                 TextField("Terish prefiksi", text: $a.dialingPrefix).phoneKeyboard()
+            }
+            Section {
+                Toggle("PBX'dan raqamlarni olish (AMI)", isOn: $a.amiEnabled)
+                if a.amiEnabled {
+                    TextField("AMI host", text: $a.amiHost, prompt: Text(a.amiEffectiveHost.isEmpty ? "pbx.example.uz" : a.amiEffectiveHost)).plainTextInput()
+                    NumberField(title: "AMI port", value: $a.amiPort, range: 1...65535)
+                    TextField("AMI login", text: $a.amiUser).plainTextInput()
+                    SecureField("AMI parol", text: $a.amiSecret)
+                    Button {
+                        amiResult = String(localized: "Tekshirilmoqda…")
+                        phone.fetchPbx(a) { r in
+                            switch r {
+                            case .success(let n): amiResult = String(localized: "✓ \(n) ta raqam topildi")
+                            case .failure(let e): amiResult = "✗ " + e.localizedDescription
+                            }
+                        }
+                    } label: { Label("Tekshirish", systemImage: "checkmark.circle") }
+                    .disabled(a.amiUser.isEmpty || a.amiSecret.isEmpty)
+                    if !amiResult.isEmpty { Text(amiResult).font(.caption).foregroundStyle(.secondary) }
+                }
+            } header: { Text("PBX ma'lumotnomasi") } footer: {
+                Text("FreePBX: Settings → Asterisk Manager Users → yangi foydalanuvchi; Read va Write: system, reporting; Permit: faqat sizning tarmog'ingiz. Parol telefonda Keychain'da saqlanadi.")
             }
             Section("Ulanish") {
                 Picker("Transport", selection: $a.transport) {

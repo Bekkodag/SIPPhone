@@ -127,6 +127,7 @@ final class PhoneManager: NSObject, ObservableObject {
     func start() {
         guard !started else { return }
         started = true
+        refreshPbxDirectory(force: true)
         if settings.showPhoneContacts {
             if SystemContacts.notDetermined { requestSystemContacts() } else { loadSystemContacts() }
         }
@@ -229,6 +230,7 @@ final class PhoneManager: NSObject, ObservableObject {
     private func accountSignature(_ a: SIPAccount) -> String {
         var copy = a
         copy.label = ""
+        copy.amiEnabled = false; copy.amiHost = ""; copy.amiPort = 0; copy.amiUser = ""
         let data = (try? JSONEncoder().encode(copy)) ?? Data()
         return (String(data: data, encoding: .utf8) ?? "") + "|" + a.password + "|" + (voipPushToken ?? "")
     }
@@ -337,6 +339,7 @@ final class PhoneManager: NSObject, ObservableObject {
         SettingsStore.saveAccounts(accounts)
         SettingsStore.defaultAccountId = defaultAccountId
         applyAccounts()
+        refreshPbxDirectory(force: true)
     }
 
     func saveSettings(_ s: AppSettings, restart: Bool) {
@@ -665,9 +668,60 @@ final class PhoneManager: NSObject, ObservableObject {
         if let own = contacts.first(where: { Self.normalize($0.number) == n || Self.normalize($0.phone) == n || Self.normalize($0.mobile) == n })?.displayName {
             return own
         }
+        for list in pbxContacts.values {
+            if let c = list.first(where: { $0.number == n }), !c.name.isEmpty { return c.name }
+        }
         // Phone address book: compare the last 9 digits (+998 90 123 45 67 == 901234567).
         let key = SystemContacts.matchKey(n)
         return key.count >= 7 ? systemNameIndex[key] : nil
+    }
+
+    // MARK: PBX directory (AMI)
+
+    /// PBX extensions per account id.
+    @Published private(set) var pbxContacts: [String: [Contact]] = [:]
+    @Published private(set) var pbxStatus: [String: String] = [:]
+    private var pbxFetchedAt: Date?
+
+    func refreshPbxDirectory(force: Bool = false) {
+        if !force, let t = pbxFetchedAt, Date().timeIntervalSince(t) < 600 { return }
+        pbxFetchedAt = Date()
+        let wanted = accounts.filter { $0.enabled && $0.amiEnabled && !$0.amiUser.isEmpty }
+        for id in pbxContacts.keys where !wanted.contains(where: { $0.id == id }) { pbxContacts[id] = nil }
+        for acc in wanted { fetchPbx(acc) { _ in } }
+    }
+
+    /// Fetches one account's PBX directory; `done` gets the count or an error text.
+    func fetchPbx(_ acc: SIPAccount, done: @escaping (Result<Int, Error>) -> Void) {
+        let cfg = AmiDirectory.Config(host: acc.amiEffectiveHost, port: UInt16(clamping: acc.amiPort), user: acc.amiUser, secret: acc.amiSecret)
+        AmiDirectory.fetch(cfg) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let exts):
+                self.pbxContacts[acc.id] = exts.map { e in
+                    var c = Contact()
+                    c.id = "pbx:\(acc.id):\(e.number)"
+                    c.name = e.name
+                    c.number = e.number
+                    c.comment = e.state
+                    c.pbxAccountId = acc.id
+                    return c
+                }
+                self.pbxStatus[acc.id] = String(localized: "\(exts.count) ta raqam")
+                DiagLog.log("ami", "\(acc.title): \(exts.count) extensions")
+                done(.success(exts.count))
+            case .failure(let e):
+                self.pbxStatus[acc.id] = e.localizedDescription
+                DiagLog.log("ami", "\(acc.title): \(e.localizedDescription)")
+                done(.failure(e))
+            }
+        }
+    }
+
+    /// Dial a PBX extension through the account it belongs to.
+    func dialPbx(_ c: Contact, video: Bool = false) {
+        if !c.pbxAccountId.isEmpty { outgoingAccountId = c.pbxAccountId }
+        dial(c.number, name: c.name, video: video)
     }
 
     // MARK: Device address book

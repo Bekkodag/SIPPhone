@@ -51,6 +51,7 @@ struct SIPPhoneApp: App {
             case .active:
                 if phone.contacts.isEmpty || phone.history.isEmpty { phone.reloadStores() }
                 if phone.systemContacts.isEmpty { phone.loadSystemContacts() }
+                phone.refreshPbxDirectory()
                 // Sockets may have died while suspended: refresh transports and registration.
                 if phone.calls.isEmpty {
                     phone.engine.handleNetworkChange()

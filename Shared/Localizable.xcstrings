@@ -35,6 +35,28 @@
       }
     },
     "%lld": {},
+    "%lld ta raqam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld extensions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld extensiones"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номеров: %lld"
+          }
+        }
+      }
+    },
     "%lld/%lld hisob onlayn": {
       "localizations": {
         "en": {
@@ -104,6 +126,160 @@
           "stringUnit": {
             "state": "translated",
             "value": "Автоответ включён"
+          }
+        }
+      }
+    },
+    "AMI host": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI host"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host AMI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хост AMI"
+          }
+        }
+      }
+    },
+    "AMI javob bermadi (vaqt tugadi)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI did not answer (timeout)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI no respondió (tiempo agotado)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI не ответил (тайм-аут)"
+          }
+        }
+      }
+    },
+    "AMI login": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI user"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario AMI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логин AMI"
+          }
+        }
+      }
+    },
+    "AMI login xatosi: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI login error: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de inicio de sesión AMI: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка входа AMI: %@"
+          }
+        }
+      }
+    },
+    "AMI parol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña AMI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль AMI"
+          }
+        }
+      }
+    },
+    "AMI port": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI port"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerto AMI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порт AMI"
+          }
+        }
+      }
+    },
+    "AMI ulanish xatosi: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMI connection error: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de conexión AMI: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка подключения AMI: %@"
           }
         }
       }
@@ -920,6 +1096,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Имя пользователя"
+          }
+        }
+      }
+    },
+    "FreePBX: Settings → Asterisk Manager Users → yangi foydalanuvchi; Read va Write: system, reporting; Permit: faqat sizning tarmog'ingiz. Parol telefonda Keychain'da saqlanadi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreePBX: Settings → Asterisk Manager Users → new user; Read and Write: system, reporting; Permit: only your network. The password is stored in the Keychain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreePBX: Settings → Asterisk Manager Users → nuevo usuario; Read y Write: system, reporting; Permit: solo tu red. La contraseña se guarda en el Llavero."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreePBX: Settings → Asterisk Manager Users → новый пользователь; Read и Write: system, reporting; Permit: только ваша сеть. Пароль хранится в Keychain."
           }
         }
       }
@@ -2753,6 +2951,51 @@
         }
       }
     },
+    "PBX ma'lumotnomasi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PBX directory"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Directorio de la centralita"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справочник АТС"
+          }
+        }
+      }
+    },
+    "PBX · %@": {},
+    "PBX'dan raqamlarni olish (AMI)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load extensions from the PBX (AMI)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar extensiones de la centralita (AMI)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружать номера с АТС (AMI)"
+          }
+        }
+      }
+    },
     "Parol": {
       "localizations": {
         "en": {
@@ -3967,6 +4210,50 @@
         }
       }
     },
+    "Tekshirilmoqda…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probando…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка…"
+          }
+        }
+      }
+    },
+    "Tekshirish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить"
+          }
+        }
+      }
+    },
     "Telefon": {
       "localizations": {
         "en": {
@@ -5072,6 +5359,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ошибка: %@"
+          }
+        }
+      }
+    },
+    "✓ %lld ta raqam topildi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ %lld extensions found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ %lld extensiones encontradas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ Найдено номеров: %lld"
           }
         }
       }

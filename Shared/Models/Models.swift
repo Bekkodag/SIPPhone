@@ -38,6 +38,19 @@ struct SIPAccount: Codable, Equatable, Identifiable, Hashable {
     var disableSessionTimer = false
     /// iOS only: how the VoIP push token is handed to the SIP server.
     var pushMode: PushMode = .rfc8599
+    // PBX directory over Asterisk AMI (MicroSIP: users directory)
+    var amiEnabled = false
+    var amiHost = ""               // empty = same host as the SIP server
+    var amiPort = 5038
+    var amiUser = ""
+    var amiSecret = ""             // Keychain, never in UserDefaults
+
+    /// Host to use for AMI: explicit, else the SIP server without its port.
+    var amiEffectiveHost: String {
+        if !amiHost.isEmpty { return amiHost }
+        let h = server.isEmpty ? domain : server
+        return h.split(separator: ":").first.map(String.init) ?? h
+    }
 
     enum PushMode: String, Codable, CaseIterable, Identifiable {
         case none, rfc8599, header
@@ -54,7 +67,7 @@ struct SIPAccount: Codable, Equatable, Identifiable, Hashable {
     enum CodingKeys: String, CodingKey {
         case id, enabled, label, server, proxy, username, domain, port, authID, displayName, dialingPrefix, dialPlan, hideCID,
              voicemailNumber, srtp, transport, publicAddr, registerRefresh, keepAlive, publish, ice, allowRewrite,
-             disableSessionTimer, pushMode
+             disableSessionTimer, pushMode, amiEnabled, amiHost, amiPort, amiUser
     }
 
     var isConfigured: Bool { !username.isEmpty && !(server.isEmpty && domain.isEmpty) }
@@ -204,6 +217,8 @@ struct Contact: Identifiable, Codable, Equatable, Hashable {
     var presence = false            // subscribe to presence (BLF)
     /// From the device address book (read-only, not stored in the app database).
     var isSystem = false
+    /// From the PBX directory of this account (AMI), read-only.
+    var pbxAccountId = ""
 
     var displayName: String {
         if !name.isEmpty { return name }

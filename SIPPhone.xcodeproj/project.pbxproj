@@ -61,6 +61,7 @@
 		907BDAEDCB441963637818D1 /* PushKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480A1570012B920A8D9E1D07 /* PushKitManager.swift */; };
 		913F7BDF34B425EE8A5785B1 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF798A9D84EF0D50A105EA9 /* BackgroundKeepAlive.swift */; };
 		9149F35B791FB8E6B787AA6F /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49607D7A2EC100AE360C2D1F /* CallKit.framework */; };
+		92823E03F7FC9AF9D48C5E8C /* AmiDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C8910E8EC23D77787E0A79 /* AmiDirectory.swift */; };
 		948512D00C5D1B7B17F4BFD5 /* VideoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */; };
 		9973A7DDE7BD92BE3993054D /* Database.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8425E78F77F36758A5176ED /* Database.swift */; };
 		9BDD3E36A89EDB6E3AA8AED7 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 108E5CB49AE77B4B953BE926 /* libc++.tbd */; };
@@ -82,6 +83,7 @@
 		C504B26A9962D2A414055F3C /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C5853569490309AE4CB6065 /* Metal.framework */; };
 		C89EE8D36E9572C71D5CEB9A /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = AB0388275F23FD616FC2EEF6 /* libsqlite3.tbd */; };
 		D2216ECDE666B6EE7FFCCCBE /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2252A80592F3EDA4F4A3667D /* AppKit.framework */; };
+		D600A57E31D7381D7E6F694A /* AmiDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C8910E8EC23D77787E0A79 /* AmiDirectory.swift */; };
 		D628E00020D3CA0BA57A5091 /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F0FBFFA420BF9AE3E7E771 /* CallsView.swift */; };
 		D9EBDB83E3C9C2614D65724B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0828F7D78F4238AD82D3CE1E /* RootView.swift */; };
 		DF93B7B859DF7DBCFF477F9B /* SIPPhoneMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98ABACDCB750FA2519EE31DC /* SIPPhoneMacApp.swift */; };
@@ -132,6 +134,7 @@
 		761AD80CF306C2DD51B94E2E /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		7ABFF1FD85594EAD97EDCC83 /* VideoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoViews.swift; sourceTree = "<group>"; };
 		7EAC6ABDEC480628C6665D93 /* AudioUnit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioUnit.framework; path = System/Library/Frameworks/AudioUnit.framework; sourceTree = SDKROOT; };
+		83C8910E8EC23D77787E0A79 /* AmiDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmiDirectory.swift; sourceTree = "<group>"; };
 		853E8077D2D2D2E8D21B0A65 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		8A6E9D618F60ED00E2FEC4E1 /* ContactsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsView.swift; sourceTree = "<group>"; };
 		8DF798A9D84EF0D50A105EA9 /* BackgroundKeepAlive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundKeepAlive.swift; sourceTree = "<group>"; };
@@ -306,6 +309,7 @@
 		9CD0AC46345B8545412CE48B /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				83C8910E8EC23D77787E0A79 /* AmiDirectory.swift */,
 				BE5E59FAF4AF0FF6037C00E1 /* CallIntegration.swift */,
 				1725DCD923790D0406F6AD66 /* DiagLog.swift */,
 				2DE5514234A2BC6F04050E48 /* PhoneManager.swift */,
@@ -475,6 +479,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				92823E03F7FC9AF9D48C5E8C /* AmiDirectory.swift in Sources */,
 				913F7BDF34B425EE8A5785B1 /* BackgroundKeepAlive.swift in Sources */,
 				04F426626B427A95B24277EE /* CallIntegration.swift in Sources */,
 				28D950D840CF6252B636ABEE /* CallKitIntegration.swift in Sources */,
@@ -504,6 +509,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D600A57E31D7381D7E6F694A /* AmiDirectory.swift in Sources */,
 				53E5327BB0AE84F1EB418BA3 /* CallIntegration.swift in Sources */,
 				FF8E4ABCE3A6D6B4DA674800 /* CallView.swift in Sources */,
 				D628E00020D3CA0BA57A5091 /* CallsView.swift in Sources */,

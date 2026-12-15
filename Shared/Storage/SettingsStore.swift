@@ -35,17 +35,24 @@ enum SettingsStore {
             Keychain.write(service: keychainService, account: "password", value: "")
             UserDefaults.standard.removeObject(forKey: accountKey)
         }
-        for i in list.indices { list[i].password = Keychain.read(service: keychainService, account: list[i].id) ?? "" }
+        for i in list.indices {
+            list[i].password = Keychain.read(service: keychainService, account: list[i].id) ?? ""
+            list[i].amiSecret = Keychain.read(service: keychainService, account: list[i].id + ".ami") ?? ""
+        }
         return list
     }
 
     static func saveAccounts(_ list: [SIPAccount]) {
         if let d = try? JSONEncoder().encode(list) { UserDefaults.standard.set(d, forKey: accountsKey) }
-        for a in list { Keychain.write(service: keychainService, account: a.id, value: a.password) }
+        for a in list {
+            Keychain.write(service: keychainService, account: a.id, value: a.password)
+            Keychain.write(service: keychainService, account: a.id + ".ami", value: a.amiSecret)
+        }
     }
 
     static func deletePassword(accountId: String) {
         Keychain.write(service: keychainService, account: accountId, value: "")
+        Keychain.write(service: keychainService, account: accountId + ".ami", value: "")
     }
 
     static var defaultAccountId: String? {

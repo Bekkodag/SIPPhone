@@ -21,6 +21,8 @@ Oxirgi yangilanish: 2026-yil 15-dekabr, versiya 1.1.0.
 | Interfeys tillari: o'zbek, ingliz, rus, ispan | ✅ | Simulyatorda rus tilida ko'rilgan |
 | Video qo'ng'iroq (H.264, Grandstream GXV / Yealink bilan mos) | ✅ engine, ⏳ telefonda | Mac'da ikki jarayon: video ulandi, kamera o'chir/yoq, hold/unhold, tugatish — muammosiz. iPhone'da haqiqiy kamera bilan sinash kerak |
 | Engine'ni alohida navbatga (queue) ko'chirish | ✅ | Metal renderer + asosiy oqim o'rtasidagi deadlock topildi va bartaraf etildi |
+| Telefon kontaktlari (iPhone/Mac Contacts) va ism aniqlash | ✅ | Simulyatorda |
+| PBX ma'lumotnomasi AMI orqali (PJSIP + chan_sip, ism, holat) | ✅ | Soxta AMI server bilan; haqiqiy FreePBX'da sinash kerak |
 | Mac uchun DMG (universal, GitHub Releases) | ✅ | ad-hoc imzo, notarizatsiyasiz |
 | Ochiq kod: https://github.com/Bekkodag/SIPPhone (GPL v2+) | ✅ | Maxfiy ma'lumotlar tozalangan |
 

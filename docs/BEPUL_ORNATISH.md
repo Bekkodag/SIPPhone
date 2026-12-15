@@ -140,3 +140,11 @@ Shunda "Fonda doimiy ulanish"ni o'chirib qo'yish mumkin: batareya tejaladi va il
 * Birinchi video qo'ng'iroqda iPhone kameraga ruxsat so'raydi — **Allow**.
 * Sozlamalar → Audio va kodeklar → **Video**: video qo'ng'iroqlarni o'chirish, avtomatik kamera bilan javob berish, HD (1280×720) va video sifati (bitreyt, sukut bo'yicha 1536 kbit/s). Internet sekin bo'lsa, bitreytni 768 ga tushiring.
 * Grandstream telefonda video kodek ro'yxatida **H.264** yoqilgan bo'lishi kerak (odatda sukut bo'yicha yoqilgan).
+
+## Kontaktlar: telefon va PBX
+
+* **Telefon kontaktlari:** ilova iPhone kontaktlaringizni (ruxsat bilan, faqat o'qish uchun) ko'rsatadi va kiruvchi qo'ng'iroqda ismni shundan oladi. O'chirish: Sozlamalar → Qo'ng'iroqlarni boshqarish → "Telefon kontaktlarini ko'rsatish".
+* **PBX ma'lumotnomasi (AMI):** FreePBX'dagi barcha extension'lar (raqam, ism, holat) Kontaktlarda "PBX · <hisob>" bo'limida chiqadi.
+  1. FreePBX: **Settings → Asterisk Manager Users → Add Manager**. Manager name va Manager secret yozing; **Deny** `0.0.0.0/0.0.0.0`, **Permit** — faqat sizning tarmog'ingiz (masalan VPN tarmog'i); **Read** va **Write** ro'yxatida faqat `system` va `reporting` belgilang → Submit → Apply Config.
+  2. Ilova: **Sozlamalar → SIP hisoblar → hisob → "PBX'dan raqamlarni olish (AMI)"** → login va parol → **Tekshirish**. Host bo'sh qolsa, SIP server manzili ishlatiladi, port 5038.
+  3. Ro'yxat ilova ochilganda (10 daqiqada bir) va Kontaktlarni pastga tortganda yangilanadi. PBX raqamiga qo'ng'iroq o'sha PBX hisobidan ketadi.

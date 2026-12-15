@@ -28,6 +28,14 @@ struct ContactsView: View {
                         ForEach(own) { c in row(c) }
                     }
                 }
+                ForEach(phone.accounts.filter { !(phone.pbxContacts[$0.id] ?? []).isEmpty }) { acc in
+                    let list = (phone.pbxContacts[acc.id] ?? []).filter(matches)
+                    if !list.isEmpty {
+                        Section("PBX · \(acc.title)") {
+                            ForEach(list) { c in row(c) }
+                        }
+                    }
+                }
                 if phone.settings.showPhoneContacts {
                     if !phone.systemContactsAuthorized {
                         Section {
@@ -45,7 +53,7 @@ struct ContactsView: View {
                 }
             }
             .overlay {
-                if own.isEmpty && device.isEmpty && (phone.systemContactsAuthorized || !phone.settings.showPhoneContacts) {
+                if own.isEmpty && device.isEmpty && phone.pbxContacts.values.allSatisfy({ $0.isEmpty }) && (phone.systemContactsAuthorized || !phone.settings.showPhoneContacts) {
                     VStack(spacing: 8) {
                         Image(systemName: "person.crop.circle.badge.plus").font(.largeTitle).foregroundStyle(.secondary)
                         Text("Kontaktlar yo'q").foregroundStyle(.secondary)
@@ -53,6 +61,7 @@ struct ContactsView: View {
                 }
             }
             .searchable(text: $search, prompt: "Qidirish")
+            .refreshable { phone.refreshPbxDirectory(force: true); phone.loadSystemContacts() }
             .navigationTitle("Kontaktlar")
             .toolbar {
                 ToolbarItem {
@@ -74,15 +83,20 @@ struct ContactsView: View {
         }
     }
 
+    private func call(_ c: Contact, video: Bool = false) {
+        if !c.pbxAccountId.isEmpty { phone.dialPbx(c, video: video) } else { phone.dial(c.number, name: c.displayName, video: video) }
+    }
+
     @ViewBuilder private func row(_ c: Contact) -> some View {
         HStack(spacing: 12) {
-            Avatar(text: c.initials, size: 38, online: c.presence ? (phone.presence[PhoneManager.normalize(c.number)] ?? false) : nil)
+            Avatar(text: c.initials, size: 38, online: !c.pbxAccountId.isEmpty ? (c.comment.isEmpty ? nil : !["Unavailable", "Removed", "Unknown"].contains(c.comment))
+                                                      : (c.presence ? (phone.presence[PhoneManager.normalize(c.number)] ?? false) : nil))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(c.displayName).font(.body.weight(.medium))
                     if c.starred { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
                 }
-                Text(c.isSystem && !c.comment.isEmpty ? "\(c.comment) · \(c.number)" : c.number)
+                Text(c.isSystem && !c.comment.isEmpty ? "\(c.comment) · \(c.number)" : (!c.pbxAccountId.isEmpty && !c.comment.isEmpty ? "\(c.number) · \(c.comment)" : c.number))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -90,17 +104,17 @@ struct ContactsView: View {
                 Button { chat = ChatTarget(number: phone.transformNumber(c.number)) } label: { Image(systemName: "message.fill") }
                     .buttonStyle(.borderless)
             }
-            Button { phone.dial(c.number, name: c.displayName) } label: { Image(systemName: "phone.fill").foregroundStyle(Theme.call) }
+            Button { call(c) } label: { Image(systemName: "phone.fill").foregroundStyle(Theme.call) }
                 .buttonStyle(.borderless)
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            if c.isSystem { phone.dial(c.number, name: c.displayName) } else { isNew = false; editing = c }
+            if c.isSystem || !c.pbxAccountId.isEmpty { call(c) } else { isNew = false; editing = c }
         }
         .contextMenu {
             Button { phone.dial(c.number, name: c.displayName) } label: { Label("Qo'ng'iroq", systemImage: "phone") }
             if phone.settings.videoEnabled { Button { phone.dial(c.number, name: c.displayName, video: true) } label: { Label("Video qo'ng'iroq", systemImage: "video") } }
-            if c.isSystem {
+            if c.isSystem || !c.pbxAccountId.isEmpty {
                 Button {
                     var x = Contact(); x.name = c.displayName; x.number = c.number.filter { !" ()-".contains($0) }
                     isNew = true; editing = x
@@ -115,7 +129,7 @@ struct ContactsView: View {
             }
         }
         .swipeActions {
-            if !c.isSystem {
+            if !c.isSystem && c.pbxAccountId.isEmpty {
                 Button(role: .destructive) { phone.deleteContact(c) } label: { Label("O'chirish", systemImage: "trash") }
             }
         }
