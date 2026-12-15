@@ -205,6 +205,7 @@ struct CallHandlingView: View {
                 Toggle("Qo'ng'iroqlarni avtomatik yozish", isOn: $s.autoRecording)
                 Toggle("Yozish tugmasi", isOn: $s.recordingButton)
                 Toggle("Xabarlarni o'chirish", isOn: $s.disableMessaging)
+                Toggle("Telefon kontaktlarini ko'rsatish", isOn: $s.showPhoneContacts)
                 #if os(macOS)
                 Toggle("Kiruvchi qo'ng'iroqda oynani oldinga chiqarish", isOn: $s.bringToFrontOnIncoming)
                 #endif

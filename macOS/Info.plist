@@ -47,6 +47,8 @@
 	<string>public.app-category.business</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Video qo'ng'iroqlar uchun kamera kerak.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Telefon kontaktlaringizni ko'rsatish va qo'ng'iroq qilayotgan odamning ismini aniqlash uchun.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Qo'ng'iroq paytida ovozingizni suhbatdoshga uzatish uchun mikrofon kerak.</string>
 </dict>

@@ -29,6 +29,7 @@ targets:
   SIPPhone-iOS:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - path: Shared
       - path: iOS
@@ -73,6 +74,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSMicrophoneUsageDescription: "Qo'ng'iroq paytida ovozingizni suhbatdoshga uzatish uchun mikrofon kerak."
         NSCameraUsageDescription: "Video qo'ng'iroqlar uchun kamera kerak."
+        NSContactsUsageDescription: "Telefon kontaktlaringizni ko'rsatish va qo'ng'iroq qilayotgan odamning ismini aniqlash uchun."
         NSLocalNetworkUsageDescription: "Mahalliy tarmoqdagi SIP server / PBX bilan ulanish uchun."
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true
@@ -88,6 +90,7 @@ targets:
   SIPPhone-macOS:
     type: application
     platform: macOS
+    scheme: {}
     sources:
       - path: Shared
       - path: macOS
@@ -125,6 +128,7 @@ targets:
         LSApplicationCategoryType: public.app-category.business
         NSMicrophoneUsageDescription: "Qo'ng'iroq paytida ovozingizni suhbatdoshga uzatish uchun mikrofon kerak."
         NSCameraUsageDescription: "Video qo'ng'iroqlar uchun kamera kerak."
+        NSContactsUsageDescription: "Telefon kontaktlaringizni ko'rsatish va qo'ng'iroq qilayotgan odamning ismini aniqlash uchun."
         CFBundleURLTypes:
           - CFBundleURLName: SIP
             CFBundleURLSchemes: [sip, sips, tel, callto]

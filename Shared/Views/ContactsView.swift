@@ -12,53 +12,40 @@ struct ContactsView: View {
     @State private var isNew = false
     @State private var chat: ChatTarget?
 
-    private var filtered: [Contact] {
-        guard !search.isEmpty else { return phone.contacts }
-        return phone.contacts.filter {
-            $0.displayName.localizedCaseInsensitiveContains(search) || $0.number.localizedCaseInsensitiveContains(search)
-        }
+    private func matches(_ c: Contact) -> Bool {
+        search.isEmpty || c.displayName.localizedCaseInsensitiveContains(search)
+            || c.number.filter(\.isNumber).contains(search.filter(\.isNumber).isEmpty ? "\u{0}" : search.filter(\.isNumber))
+            || c.number.localizedCaseInsensitiveContains(search)
     }
+    private var own: [Contact] { phone.contacts.filter(matches) }
+    private var device: [Contact] { phone.systemContacts.filter(matches) }
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(filtered) { c in
-                    HStack(spacing: 12) {
-                        Avatar(text: c.initials, size: 38, online: c.presence ? (phone.presence[PhoneManager.normalize(c.number)] ?? false) : nil)
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 4) {
-                                Text(c.displayName).font(.body.weight(.medium))
-                                if c.starred { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
+                if !own.isEmpty {
+                    Section(phone.systemContacts.isEmpty ? "" : "SIP-phone") {
+                        ForEach(own) { c in row(c) }
+                    }
+                }
+                if phone.settings.showPhoneContacts {
+                    if !phone.systemContactsAuthorized {
+                        Section {
+                            Button { phone.requestSystemContacts() } label: {
+                                Label("Telefon kontaktlarini ko'rsatish", systemImage: "person.2.badge.gearshape")
                             }
-                            Text(c.number).font(.caption).foregroundStyle(.secondary)
+                        } footer: {
+                            Text("Ruxsat bermagan bo'lsangiz: telefon Sozlamalari → SIP-phone → Kontaktlar.")
                         }
-                        Spacer()
-                        if !phone.settings.disableMessaging {
-                            Button { chat = ChatTarget(number: c.number) } label: { Image(systemName: "message.fill") }
-                                .buttonStyle(.borderless)
+                    } else if !device.isEmpty {
+                        Section("Telefon kontaktlari") {
+                            ForEach(device) { c in row(c) }
                         }
-                        Button { phone.dial(c.number, name: c.displayName) } label: { Image(systemName: "phone.fill").foregroundStyle(Theme.call) }
-                            .buttonStyle(.borderless)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { isNew = false; editing = c }
-                    .contextMenu {
-                        Button { phone.dial(c.number, name: c.displayName) } label: { Label("Qo'ng'iroq", systemImage: "phone") }
-                            if phone.settings.videoEnabled { Button { phone.dial(c.number, name: c.displayName, video: true) } label: { Label("Video qo'ng'iroq", systemImage: "video") } }
-                        Button { var x = c; x.starred.toggle(); phone.saveContact(x) } label: {
-                            Label(c.starred ? "Sevimlilardan olish" : "Sevimlilarga", systemImage: "star")
-                        }
-                        Button { isNew = false; editing = c } label: { Label("Tahrirlash", systemImage: "pencil") }
-                        Divider()
-                        Button(role: .destructive) { phone.deleteContact(c) } label: { Label("O'chirish", systemImage: "trash") }
-                    }
-                    .swipeActions {
-                        Button(role: .destructive) { phone.deleteContact(c) } label: { Label("O'chirish", systemImage: "trash") }
                     }
                 }
             }
             .overlay {
-                if filtered.isEmpty {
+                if own.isEmpty && device.isEmpty && (phone.systemContactsAuthorized || !phone.settings.showPhoneContacts) {
                     VStack(spacing: 8) {
                         Image(systemName: "person.crop.circle.badge.plus").font(.largeTitle).foregroundStyle(.secondary)
                         Text("Kontaktlar yo'q").foregroundStyle(.secondary)
@@ -83,6 +70,53 @@ struct ContactsView: View {
                     #if os(macOS)
                     .frame(minWidth: 380, minHeight: 480)
                     #endif
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ c: Contact) -> some View {
+        HStack(spacing: 12) {
+            Avatar(text: c.initials, size: 38, online: c.presence ? (phone.presence[PhoneManager.normalize(c.number)] ?? false) : nil)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(c.displayName).font(.body.weight(.medium))
+                    if c.starred { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
+                }
+                Text(c.isSystem && !c.comment.isEmpty ? "\(c.comment) · \(c.number)" : c.number)
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if !phone.settings.disableMessaging {
+                Button { chat = ChatTarget(number: phone.transformNumber(c.number)) } label: { Image(systemName: "message.fill") }
+                    .buttonStyle(.borderless)
+            }
+            Button { phone.dial(c.number, name: c.displayName) } label: { Image(systemName: "phone.fill").foregroundStyle(Theme.call) }
+                .buttonStyle(.borderless)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if c.isSystem { phone.dial(c.number, name: c.displayName) } else { isNew = false; editing = c }
+        }
+        .contextMenu {
+            Button { phone.dial(c.number, name: c.displayName) } label: { Label("Qo'ng'iroq", systemImage: "phone") }
+            if phone.settings.videoEnabled { Button { phone.dial(c.number, name: c.displayName, video: true) } label: { Label("Video qo'ng'iroq", systemImage: "video") } }
+            if c.isSystem {
+                Button {
+                    var x = Contact(); x.name = c.displayName; x.number = c.number.filter { !" ()-".contains($0) }
+                    isNew = true; editing = x
+                } label: { Label("SIP-phone kontaktlariga qo'shish", systemImage: "person.badge.plus") }
+            } else {
+                Button { var x = c; x.starred.toggle(); phone.saveContact(x) } label: {
+                    Label(c.starred ? "Sevimlilardan olish" : "Sevimlilarga", systemImage: "star")
+                }
+                Button { isNew = false; editing = c } label: { Label("Tahrirlash", systemImage: "pencil") }
+                Divider()
+                Button(role: .destructive) { phone.deleteContact(c) } label: { Label("O'chirish", systemImage: "trash") }
+            }
+        }
+        .swipeActions {
+            if !c.isSystem {
+                Button(role: .destructive) { phone.deleteContact(c) } label: { Label("O'chirish", systemImage: "trash") }
             }
         }
     }

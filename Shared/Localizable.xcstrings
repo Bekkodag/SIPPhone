@@ -3457,6 +3457,28 @@
         }
       }
     },
+    "Ruxsat bermagan bo'lsangiz: telefon Sozlamalari → SIP-phone → Kontaktlar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you declined: phone Settings → SIP-phone → Contacts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo rechazaste: Ajustes del teléfono → SIP-phone → Contactos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если вы отказали: Настройки телефона → SIP-phone → Контакты."
+          }
+        }
+      }
+    },
     "SIP (PJSIP) batafsil log": {
       "localizations": {
         "en": {
@@ -3629,6 +3651,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "SIP-сервер"
+          }
+        }
+      }
+    },
+    "SIP-phone": {},
+    "SIP-phone kontaktlariga qo'shish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to SIP-phone contacts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a contactos de SIP-phone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в контакты SIP-phone"
           }
         }
       }
@@ -3940,6 +3985,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Телефон"
+          }
+        }
+      }
+    },
+    "Telefon kontaktlari": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone contacts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos del teléfono"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Контакты телефона"
+          }
+        }
+      }
+    },
+    "Telefon kontaktlarini ko'rsatish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show phone contacts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar contactos del teléfono"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать контакты телефона"
           }
         }
       }

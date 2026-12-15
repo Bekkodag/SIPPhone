@@ -9,6 +9,7 @@
 import Foundation
 import Combine
 import Network
+import Contacts
 #if canImport(AVFoundation)
 import AVFoundation
 #endif
@@ -31,6 +32,10 @@ final class PhoneManager: NSObject, ObservableObject {
     @Published var selectedCallId: Int?
     @Published private(set) var history: [CallRecord] = []
     @Published private(set) var contacts: [Contact] = []
+    /// Device address book (iPhone / Mac Contacts), one row per phone number.
+    @Published private(set) var systemContacts: [Contact] = []
+    @Published private(set) var systemContactsAuthorized = SystemContacts.authorized
+    private var systemNameIndex: [String: String] = [:]
     @Published private(set) var messages: [ChatMessage] = []
     @Published private(set) var presence: [String: Bool] = [:]
     @Published private(set) var voicemailCount = 0
@@ -95,6 +100,9 @@ final class PhoneManager: NSObject, ObservableObject {
         }
         #endif
         reloadStores()
+        NotificationCenter.default.addObserver(forName: .CNContactStoreDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.loadSystemContacts() }
+        }
     }
 
     /// (Re)loads history, contacts and messages from SQLite. Called at launch and again
@@ -119,6 +127,9 @@ final class PhoneManager: NSObject, ObservableObject {
     func start() {
         guard !started else { return }
         started = true
+        if settings.showPhoneContacts {
+            if SystemContacts.notDetermined { requestSystemContacts() } else { loadSystemContacts() }
+        }
         restartEngine()
         startNetworkMonitor()
     }
@@ -332,6 +343,7 @@ final class PhoneManager: NSObject, ObservableObject {
         let old = settings
         settings = s
         SettingsStore.saveSettings(s)
+        if old.showPhoneContacts != s.showPhoneContacts { loadSystemContacts() }
         if restart && calls.isEmpty && engineRelevantChanged(old, s) {
             restartEngine()
         } else if old.audioCodecs != s.audioCodecs {
@@ -650,7 +662,34 @@ final class PhoneManager: NSObject, ObservableObject {
     func contactName(for number: String) -> String? {
         let n = Self.normalize(number)
         guard !n.isEmpty else { return nil }
-        return contacts.first(where: { Self.normalize($0.number) == n || Self.normalize($0.phone) == n || Self.normalize($0.mobile) == n })?.displayName
+        if let own = contacts.first(where: { Self.normalize($0.number) == n || Self.normalize($0.phone) == n || Self.normalize($0.mobile) == n })?.displayName {
+            return own
+        }
+        // Phone address book: compare the last 9 digits (+998 90 123 45 67 == 901234567).
+        let key = SystemContacts.matchKey(n)
+        return key.count >= 7 ? systemNameIndex[key] : nil
+    }
+
+    // MARK: Device address book
+
+    func loadSystemContacts() {
+        systemContactsAuthorized = SystemContacts.authorized
+        guard settings.showPhoneContacts, systemContactsAuthorized else {
+            systemContacts = []; systemNameIndex = [:]
+            return
+        }
+        SystemContacts.load { [weak self] list in
+            guard let self else { return }
+            self.systemContacts = list
+            var idx: [String: String] = [:]
+            for c in list { let k = SystemContacts.matchKey(c.number); if k.count >= 7, idx[k] == nil { idx[k] = c.displayName } }
+            self.systemNameIndex = idx
+            DiagLog.log("contacts", "phone contacts=\(list.count)")
+        }
+    }
+
+    func requestSystemContacts() {
+        SystemContacts.requestAccess { [weak self] _ in self?.loadSystemContacts() }
     }
 
     static func normalize(_ s: String) -> String {

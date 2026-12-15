@@ -12,6 +12,7 @@
 		095C6EBE46FC91558B9CA01E /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC68CC022ACA35952A439BC1 /* SettingsStore.swift */; };
 		0973834C039D459BF0AE9BD7 /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 747E0822B040BC2A586B2B7E /* Network.framework */; };
 		0DEF63671533BD2DE6C0AE8F /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 853E8077D2D2D2E8D21B0A65 /* Security.framework */; };
+		0FAEB0779918B123A5B785EF /* SystemContacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4482E574032CC7B4646EC64 /* SystemContacts.swift */; };
 		12A2E84FD5AD1B9290497067 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC997DB653CF3D51995385AB /* AVFoundation.framework */; };
 		134EAE7C73B2A789995FF457 /* DiagLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1725DCD923790D0406F6AD66 /* DiagLog.swift */; };
 		147E852383766E0CB504B672 /* OpenGLES.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E0C1DD6D8C2604657E23972 /* OpenGLES.framework */; };
@@ -31,6 +32,7 @@
 		41B219FB554AA8BD1D929E0E /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9494E9F1CDB93D9D0F544902 /* MetalKit.framework */; };
 		447FCBC47940400D6609ED97 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB3C020DE94070BF7DE8382C /* UserNotifications.framework */; };
 		4646515276F696848F5C3E97 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 346805CADE340F21EE35E123 /* Localizable.xcstrings */; };
+		488EB5798DF03F4AFD6B9D35 /* SystemContacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4482E574032CC7B4646EC64 /* SystemContacts.swift */; };
 		4A5AA5100EED5F3C1F88814F /* Tones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029AB1CA697C83291486BECC /* Tones.swift */; };
 		4CDC554DC5B21CC2646B6C90 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE30F6A6A8452CCBD2332E /* MessagesView.swift */; };
 		4D9F942EBC2AD99674C3844F /* DialerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A79E7CFF44A2B13E4CA524 /* DialerView.swift */; };
@@ -147,6 +149,7 @@
 		BE5E59FAF4AF0FF6037C00E1 /* CallIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallIntegration.swift; sourceTree = "<group>"; };
 		C863BB871EE491508FF3E7C2 /* SIPPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SIPPhoneApp.swift; sourceTree = "<group>"; };
 		D06F91D944132B63236D9D86 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		D4482E574032CC7B4646EC64 /* SystemContacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemContacts.swift; sourceTree = "<group>"; };
 		EA1C21CD9C0D03828C5D7C58 /* SIPPhone-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SIPPhone-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC68CC022ACA35952A439BC1 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		FCD091C0DF84F627E5478D4E /* DesktopCallIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopCallIntegration.swift; sourceTree = "<group>"; };
@@ -306,6 +309,7 @@
 				BE5E59FAF4AF0FF6037C00E1 /* CallIntegration.swift */,
 				1725DCD923790D0406F6AD66 /* DiagLog.swift */,
 				2DE5514234A2BC6F04050E48 /* PhoneManager.swift */,
+				D4482E574032CC7B4646EC64 /* SystemContacts.swift */,
 				029AB1CA697C83291486BECC /* Tones.swift */,
 			);
 			path = Core;
@@ -489,6 +493,7 @@
 				577A941B759F26CBCC51A7ED /* SPSipEngine.m in Sources */,
 				095C6EBE46FC91558B9CA01E /* SettingsStore.swift in Sources */,
 				50B69A14B3EE7EBC4C45E23C /* SettingsViews.swift in Sources */,
+				488EB5798DF03F4AFD6B9D35 /* SystemContacts.swift in Sources */,
 				AEF4C1F0783C73F821B5B50A /* Theme.swift in Sources */,
 				4A5AA5100EED5F3C1F88814F /* Tones.swift in Sources */,
 				948512D00C5D1B7B17F4BFD5 /* VideoViews.swift in Sources */,
@@ -515,6 +520,7 @@
 				F48FBBDB0438DECC392F9E6F /* SPSipEngine.m in Sources */,
 				350B81ABDE24313648EF384C /* SettingsStore.swift in Sources */,
 				59F0D11FA935764EDC67C351 /* SettingsViews.swift in Sources */,
+				0FAEB0779918B123A5B785EF /* SystemContacts.swift in Sources */,
 				3E0A80CAB4DF9412360D57A8 /* Theme.swift in Sources */,
 				257DAFB30C59B8B36424CD61 /* Tones.swift in Sources */,
 				C3B0DFD2D32435C067302C5B /* VideoViews.swift in Sources */,

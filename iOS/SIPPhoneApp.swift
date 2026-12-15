@@ -50,6 +50,7 @@ struct SIPPhoneApp: App {
             switch phase {
             case .active:
                 if phone.contacts.isEmpty || phone.history.isEmpty { phone.reloadStores() }
+                if phone.systemContacts.isEmpty { phone.loadSystemContacts() }
                 // Sockets may have died while suspended: refresh transports and registration.
                 if phone.calls.isEmpty {
                     phone.engine.handleNetworkChange()

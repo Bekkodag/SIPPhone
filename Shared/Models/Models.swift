@@ -158,6 +158,8 @@ struct AppSettings: Codable, Equatable {
     /// iOS without a paid developer account (no VoIP push): keep the app alive in the
     /// background so calls still ring on the lock screen. See iOS/BackgroundKeepAlive.swift.
     var backgroundKeepAlive = true
+    /// Show the iPhone / Mac address book in Contacts and use it for caller names.
+    var showPhoneContacts = true
     // Video (MicroSIP: disableVideo / videoBitrate)
     var videoEnabled = true
     /// Answer video calls with the camera on (otherwise video is received only).
@@ -200,6 +202,8 @@ struct Contact: Identifiable, Codable, Equatable, Hashable {
     var comment = ""
     var starred = false
     var presence = false            // subscribe to presence (BLF)
+    /// From the device address book (read-only, not stored in the app database).
+    var isSystem = false
 
     var displayName: String {
         if !name.isEmpty { return name }
