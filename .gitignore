@@ -1,0 +1,13 @@
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+# PJSIP sources and build output (recreate with scripts/build-pjsip.sh)
+Vendor/pjproject/
+Vendor/pjsip-out/
+Vendor/pjsip-build.log
+Vendor/PJSIP.xcframework/
+server/**/*.p8
+server/**/.venv/
+Config/Local.xcconfig

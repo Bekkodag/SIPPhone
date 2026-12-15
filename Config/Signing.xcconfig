@@ -1,0 +1,7 @@
+// Signing settings shared by both targets.
+// Do not put your own values here: copy Config/Local.xcconfig.example to
+// Config/Local.xcconfig (ignored by git) and edit that file.
+DEVELOPMENT_TEAM =
+BUNDLE_ID_PREFIX = org.example.sipphone
+
+#include? "Local.xcconfig"
