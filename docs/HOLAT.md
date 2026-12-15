@@ -21,6 +21,7 @@ Oxirgi yangilanish: 2026-yil 15-dekabr, versiya 1.1.0.
 | Interfeys tillari: o'zbek, ingliz, rus, ispan | ✅ | Simulyatorda rus tilida ko'rilgan |
 | Video qo'ng'iroq (H.264, Grandstream GXV / Yealink bilan mos) | ✅ engine, ⏳ telefonda | Mac'da ikki jarayon: video ulandi, kamera o'chir/yoq, hold/unhold, tugatish — muammosiz. iPhone'da haqiqiy kamera bilan sinash kerak |
 | Engine'ni alohida navbatga (queue) ko'chirish | ✅ | Metal renderer + asosiy oqim o'rtasidagi deadlock topildi va bartaraf etildi |
+| Mac uchun DMG (universal, GitHub Releases) | ✅ | ad-hoc imzo, notarizatsiyasiz |
 | Ochiq kod: https://github.com/Bekkodag/SIPPhone (GPL v2+) | ✅ | Maxfiy ma'lumotlar tozalangan |
 
 ## 2. Pullik Apple Developer hisob olgandan keyin qilinadigan ishlar
@@ -35,6 +36,7 @@ To'liq qo'llanma: [PULLIK_HISOB.md](PULLIK_HISOB.md). Qisqacha ro'yxat:
 - [ ] **FreePBX push hook'ini yozish va sinash** (hali yozilmagan): predial hook → push → qayta REGISTER kutish → Dial. FreePBX 17 (PJSIP 5060) va FreePBX 14 (chan_pjsip 5160) ikkalasi uchun
 - [ ] FreePBX extension sozlamalari: Max Contacts ≥ 3, Remove Existing = Yes, Qualify = 0
 - [ ] Push ishlagach "Fonda doimiy ulanish"ni o'chirish (batareya tejaladi)
+- [ ] Mac DMG'ni Developer ID bilan imzolash va notarizatsiya qilish (`docs/MAC_ORNATISH.md`, oxirgi bo'lim) — shunda Mac'da "Open Anyway" kerak bo'lmaydi
 - [ ] Ixtiyoriy: TestFlight orqali boshqa foydalanuvchilarga tarqatish
 
 ## 3. Ma'lum cheklovlar

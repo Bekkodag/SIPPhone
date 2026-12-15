@@ -12,6 +12,8 @@ macOS va iOS uchun ochiq kodli SIP softfon. Muallif: **Bek** ([@Bekkodag](https:
 | Kiruvchi qo'ng'iroq | ringtone, bildirishnoma, oyna oldinga | CallKit (lock ekran, Bluetooth, CarPlay) |
 | Fonda qo'ng'iroq | ha, doim | bepul hisob: "Fonda doimiy ulanish" rejimi; pullik hisob: VoIP push ([server talablari](docs/PUSH_SERVER.md)) |
 
+> **Mac uchun tayyor ilova:** [Releases](https://github.com/Bekkodag/SIPPhone/releases/latest) dan DMG'ni yuklab oling — [o'rnatish yo'riqnomasi](docs/MAC_ORNATISH.md).
+>
 > **Dasturchi emasmisiz va 99$ to'lamoqchi emasmisiz?** → [docs/BEPUL_ORNATISH.md](docs/BEPUL_ORNATISH.md): bepul Apple ID bilan o'z iPhone'ingizga qadamma-qadam o'rnatish. Keyin pullik hisobga o'tsangiz: [docs/PULLIK_HISOB.md](docs/PULLIK_HISOB.md).
 
 Batafsil tahlil va arxitektura: [docs/ANALYSIS.md](docs/ANALYSIS.md) · Loyiha holati va qolgan ishlar: [docs/HOLAT.md](docs/HOLAT.md)
