@@ -71,8 +71,23 @@ final class CallKitIntegration: NSObject, CallIntegration {
 
     private func request(_ action: CXAction) {
         controller.request(CXTransaction(action: action)) { [weak self] error in
-            if let error {
-                Task { @MainActor in self?.phone?.lastError = "CallKit: \(error.localizedDescription)" }
+            guard let error else { return }
+            Task { @MainActor in
+                guard let self else { return }
+                // Error 4 (unknownCallUUID): CallKit already forgot the call, e.g. the other
+                // side hung up a moment before the button was pressed. Not a user error:
+                // do the SIP part directly and stay quiet.
+                if (error as NSError).domain == CXErrorDomainRequestTransaction,
+                   (error as NSError).code == CXErrorCodeRequestTransactionError.Code.unknownCallUUID.rawValue {
+                    DiagLog.log("callkit", "\(type(of: action)) for unknown call — handled without CallKit")
+                    if let end = action as? CXEndCallAction { self.phone?.performEnd(uuid: end.callUUID) }
+                    else if let hold = action as? CXSetHeldCallAction { self.phone?.performHold(uuid: hold.callUUID, onHold: hold.isOnHold) }
+                    else if let mute = action as? CXSetMutedCallAction { self.phone?.performMute(uuid: mute.callUUID, muted: mute.isMuted) }
+                    else if let answer = action as? CXAnswerCallAction { self.phone?.performAnswer(uuid: answer.callUUID) }
+                    return
+                }
+                DiagLog.log("callkit", "request \(type(of: action)) failed: \(error.localizedDescription)")
+                self.phone?.lastError = "CallKit: \(error.localizedDescription)"
             }
         }
     }
