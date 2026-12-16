@@ -14,7 +14,7 @@ configFiles:
 
 settings:
   base:
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     CURRENT_PROJECT_VERSION: "1"
@@ -114,8 +114,15 @@ targets:
       - sdk: Security.framework
       - sdk: AppKit.framework
       - sdk: UserNotifications.framework
+    # XcodeGen writes this file from `properties` on every `xcodegen generate`.
+    # Hardened runtime: without these keys macOS silently denies the microphone,
+    # camera and contacts. Not sandboxed (data lives in ~/Library/Application Support/SIPPhone).
     entitlements:
       path: macOS/SIPPhone.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+        com.apple.security.device.camera: true
+        com.apple.security.personal-information.addressbook: true
     info:
       path: macOS/Info.plist
       properties:

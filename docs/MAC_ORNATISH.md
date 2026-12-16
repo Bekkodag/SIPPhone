@@ -36,7 +36,7 @@ Yangi DMG'ni yuklab oling va xuddi shunday Applications'ga sudrang (**Replace**)
 
 ## O'chirish
 
-Applications'dagi SIP-phone'ni Trash'ga tashlang. Ma'lumotlarni ham o'chirish uchun: `~/Library/Containers/uz.bek.sipphone.mac`.
+Applications'dagi SIP-phone'ni Trash'ga tashlang. Ma'lumotlarni ham o'chirish uchun: `~/Library/Application Support/SIPPhone` va `~/Documents/Logs/sipphone-*.log`.
 
 ## Ishlab chiquvchi uchun: DMG yasash
 
