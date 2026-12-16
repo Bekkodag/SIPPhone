@@ -718,6 +718,20 @@ final class PhoneManager: NSObject, ObservableObject {
         }
     }
 
+    /// Stores only the AMI fields of an account (used after a successful "Tekshirish",
+    /// so the directory survives the next refresh even if the form was not saved).
+    /// Does not touch the SIP registration.
+    func saveAmiSettings(from a: SIPAccount) {
+        guard let i = accounts.firstIndex(where: { $0.id == a.id }) else { return }
+        accounts[i].amiEnabled = a.amiEnabled
+        accounts[i].amiHost = a.amiHost
+        accounts[i].amiPort = a.amiPort
+        accounts[i].amiUser = a.amiUser
+        accounts[i].amiSecret = a.amiSecret
+        SettingsStore.saveAccounts(accounts)
+        DiagLog.log("ami", "\(a.title): AMI settings saved")
+    }
+
     /// Dial a PBX extension through the account it belongs to.
     func dialPbx(_ c: Contact, video: Bool = false) {
         if !c.pbxAccountId.isEmpty { outgoingAccountId = c.pbxAccountId }

@@ -126,7 +126,9 @@ struct AccountView: View {
                         amiResult = String(localized: "Tekshirilmoqda…")
                         phone.fetchPbx(a) { r in
                             switch r {
-                            case .success(let n): amiResult = String(localized: "✓ \(n) ta raqam topildi")
+                            case .success(let n):
+                                amiResult = String(localized: "✓ \(n) ta raqam topildi")
+                                phone.saveAmiSettings(from: a)
                             case .failure(let e): amiResult = "✗ " + e.localizedDescription
                             }
                         }
